@@ -2,19 +2,13 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import {
-  Search,
-  MapPin,
-  ShieldCheck,
-  ShoppingBag,
-  X,
-  CheckCircle2,
-  ArrowRight,
-  Store,
-} from "lucide-react";
+import { motion } from "framer-motion";
+import { Search, MapPin, ShieldCheck, X, CheckCircle2, ArrowRight } from "lucide-react";
 import { useVexio } from "@/lib/vexio-store";
 import { formatRupiah } from "@/lib/format";
 import type { Invoice, Order, Product } from "@/types/vexio";
+
+const easeTransition = [0.22, 1, 0.36, 1] as const;
 
 export default function CatalogSection() {
   const { products, categories, convections, placeOrder } = useVexio();
@@ -62,7 +56,9 @@ export default function CatalogSection() {
   const openCheckout = (product: Product) => {
     setCheckoutProduct(product);
     setQuantity(product.min_order);
-    setSizeDetail(`M: ${Math.ceil(product.min_order / 2)}, L: ${Math.floor(product.min_order / 2)}`);
+    setSizeDetail(
+      `M: ${Math.ceil(product.min_order / 2)}, L: ${Math.floor(product.min_order / 2)}`
+    );
     setNotes("");
     setCreatedResult(null);
   };
@@ -85,16 +81,62 @@ export default function CatalogSection() {
 
   return (
     <>
-      <section id="catalog" className="relative py-20 px-6 bg-white">
-        <div className="max-w-7xl mx-auto">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-[0.2em] text-terra-blue-dark mb-2">
-                Marketplace Katalog Nasional
-              </p>
-              <h2 className="font-display font-black text-3xl sm:text-4xl uppercase tracking-tight text-terra-black">
-                Katalog Produk Konveksi
-              </h2>
+      <section
+        id="catalog"
+        className="relative w-full bg-white py-16 md:py-24 px-6 md:px-12 border-b border-gray-100 overflow-hidden scroll-mt-20"
+      >
+        {/* Terra Background Shapes & Decorative Patterns */}
+        <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden flex justify-center items-center">
+          <div className="absolute top-10 left-10 opacity-[0.03] md:opacity-[0.1]">
+            <svg width="300" height="300" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <pattern id="dotGrid" width="25" height="25" patternUnits="userSpaceOnUse">
+                  <circle cx="3" cy="3" r="3" fill="currentColor" />
+                </pattern>
+              </defs>
+              <rect width="100%" height="100%" fill="url(#dotGrid)" className="text-terra-black" />
+            </svg>
+          </div>
+
+          <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 opacity-[0.02] select-none flex w-full justify-center">
+            <span className="font-display font-black text-[6rem] sm:text-[10rem] md:text-[14rem] lg:text-[20rem] leading-none uppercase tracking-tighter text-terra-black whitespace-nowrap">
+              GEAR UP
+            </span>
+          </div>
+
+          <div className="absolute bottom-4 right-4 sm:bottom-8 sm:right-8 md:bottom-10 md:right-10 w-64 h-64 sm:w-80 sm:h-80 md:w-[450px] md:h-[450px] opacity-[0.03] md:opacity-[0.04]">
+            <svg viewBox="0 0 100 100" fill="none" className="w-full h-full">
+              <circle cx="50" cy="50" r="45" stroke="currentColor" strokeWidth="0.5" className="text-terra-black" strokeDasharray="2 2" />
+              <circle cx="50" cy="50" r="35" stroke="currentColor" strokeWidth="1" className="text-terra-black" />
+              <circle cx="50" cy="50" r="20" stroke="currentColor" strokeWidth="2" className="text-terra-black" />
+              <path d="M0,50 L100,50 M50,0 L50,100" stroke="currentColor" strokeWidth="0.5" className="text-terra-black" />
+            </svg>
+          </div>
+        </div>
+
+        {/* Main Catalog Content */}
+        <div className="relative z-10 max-w-7xl mx-auto">
+          <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-8 md:mb-12 gap-6">
+            <div className="max-w-2xl">
+              <motion.h2
+                initial={{ opacity: 0, y: 35 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.7, ease: easeTransition }}
+                className="font-display font-black text-3xl sm:text-4xl text-terra-black uppercase tracking-tight mb-3 md:mb-4"
+              >
+                Featured Catalog
+              </motion.h2>
+              <motion.p
+                initial={{ opacity: 0, y: 25 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.7, delay: 0.1, ease: easeTransition }}
+                className="text-gray-500 text-sm md:text-base font-medium leading-relaxed font-sans"
+              >
+                Katalog produk konveksi pilihan dari vendor terverifikasi di seluruh Indonesia.
+                Checkout langsung dari etalase untuk menerbitkan invoice otomatis.
+              </motion.p>
             </div>
 
             <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
@@ -108,14 +150,14 @@ export default function CatalogSection() {
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Cari produk, kota, vendor..."
-                  className="w-full pl-10 pr-4 py-3 rounded-full border border-terra-black/15 text-sm font-medium focus:outline-none focus:border-terra-black transition-colors"
+                  className="w-full pl-10 pr-4 py-3 rounded-full border border-gray-200 text-sm font-medium bg-white focus:outline-none focus:border-terra-black transition-colors"
                 />
               </div>
 
               <select
                 value={selectedProvince}
                 onChange={(e) => setSelectedProvince(e.target.value)}
-                className="px-4 py-3 rounded-full border border-terra-black/15 text-sm font-semibold bg-white focus:outline-none focus:border-terra-black cursor-pointer"
+                className="px-4 py-3 rounded-full border border-gray-200 text-sm font-semibold bg-white focus:outline-none focus:border-terra-black cursor-pointer"
               >
                 <option value="ALL">Semua Provinsi</option>
                 {provinces.map((prov) => (
@@ -132,10 +174,10 @@ export default function CatalogSection() {
             <button
               type="button"
               onClick={() => setSelectedCategory("ALL")}
-              className={`px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
+              className={`px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-widest transition-all cursor-pointer ${
                 selectedCategory === "ALL"
                   ? "bg-terra-black text-white"
-                  : "bg-slate-100 text-terra-black/75 hover:bg-terra-blue/40"
+                  : "bg-gray-100 text-terra-black/75 hover:bg-terra-blue/50"
               }`}
             >
               Semua Kategori
@@ -145,10 +187,10 @@ export default function CatalogSection() {
                 key={cat.id}
                 type="button"
                 onClick={() => setSelectedCategory(cat.id)}
-                className={`px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
+                className={`px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-widest transition-all cursor-pointer ${
                   selectedCategory === cat.id
                     ? "bg-terra-black text-white"
-                    : "bg-slate-100 text-terra-black/75 hover:bg-terra-blue/40"
+                    : "bg-gray-100 text-terra-black/75 hover:bg-terra-blue/50"
                 }`}
               >
                 {cat.name}
@@ -156,147 +198,112 @@ export default function CatalogSection() {
             ))}
           </div>
 
-          {/* Product Grid */}
+          {/* Terra Product Cards Grid */}
           {activeProducts.length === 0 ? (
-            <div className="rounded-3xl border border-terra-black/10 bg-slate-50 p-12 text-center">
+            <div className="rounded-3xl border border-gray-200 bg-gray-50 p-12 text-center">
               <p className="font-display font-bold text-lg text-terra-black">
                 Produk tidak ditemukan
               </p>
-              <p className="text-sm text-terra-black/65 mt-1">
+              <p className="text-sm text-gray-500 mt-1">
                 Coba ubah filter provinsi, kategori, atau kata kunci pencarian.
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {activeProducts.map((product) => {
-                const vendor = convections.find((c) => c.id === product.convection_id);
-                const category = categories.find((c) => c.id === product.category_id);
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-10">
+              {activeProducts.map((prod, index) => {
+                const vendor = convections.find((c) => c.id === prod.convection_id);
+                const cat = categories.find((c) => c.id === prod.category_id);
 
                 return (
-                  <article
-                    key={product.id}
-                    className="group rounded-3xl border border-terra-black/12 bg-white overflow-hidden flex flex-col justify-between hover:border-terra-black hover:shadow-[0_14px_40px_rgba(26,26,26,0.08)] transition-all duration-300"
+                  <motion.div
+                    key={prod.id}
+                    initial={{ opacity: 0, y: 40 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.15 }}
+                    transition={{
+                      duration: 0.65,
+                      delay: index * 0.08,
+                      ease: easeTransition,
+                    }}
+                    className="group flex flex-col bg-white rounded-3xl overflow-hidden border border-gray-100 shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:shadow-[0_20px_40px_rgb(0,0,0,0.12)] hover:-translate-y-2 transition-all duration-500 font-sans"
                   >
-                    <div>
-                      <div className="relative h-56 bg-terra-blue/30 overflow-hidden">
-                        <img
-                          src={product.image_url}
-                          alt={product.name}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                        />
-                        {category && (
-                          <span className="absolute top-4 left-4 bg-terra-black text-white px-3.5 py-1.5 rounded-full text-[11px] font-bold uppercase tracking-wider">
-                            {category.name}
+                    {/* Product Thumbnail (4:5 Terra Aspect) */}
+                    <div className="w-full aspect-[4/5] bg-gray-50 relative overflow-hidden flex items-center justify-center">
+                      <img
+                        src={prod.image_url}
+                        alt={prod.name}
+                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                      />
+
+                      {cat && (
+                        <div className="absolute top-4 left-4 z-10">
+                          <span className="bg-white/90 backdrop-blur-md text-terra-black px-4 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest shadow-sm">
+                            {cat.name}
                           </span>
-                        )}
-                      </div>
+                        </div>
+                      )}
 
-                      <div className="p-6">
-                        {vendor && (
-                          <div className="flex items-center justify-between gap-2 text-xs font-semibold text-terra-black/65 mb-2">
-                            <span className="inline-flex items-center gap-1.5 truncate">
-                              <MapPin size={13} className="shrink-0 text-terra-blue-dark" />
-                              {vendor.city}, {vendor.province}
+                      {vendor && (
+                        <div className="absolute bottom-4 left-4 right-4 z-10 flex items-center justify-between gap-2">
+                          <span className="inline-flex items-center gap-1.5 bg-terra-black/85 backdrop-blur-md text-white px-3.5 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wider truncate">
+                            <MapPin size={11} className="text-terra-blue shrink-0" />
+                            {vendor.city}
+                          </span>
+                          {vendor.is_verified && (
+                            <span className="inline-flex items-center gap-1 bg-white/90 backdrop-blur-md text-emerald-700 px-3 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wider shrink-0">
+                              <ShieldCheck size={12} />
+                              Verified
                             </span>
-                            {vendor.is_verified && (
-                              <span className="inline-flex items-center gap-1 text-emerald-700 font-bold shrink-0">
-                                <ShieldCheck size={14} />
-                                Verified
-                              </span>
-                            )}
-                          </div>
-                        )}
+                          )}
+                        </div>
+                      )}
 
-                        <h3 className="font-display font-bold text-lg text-terra-black leading-snug">
-                          {product.name}
+                      <div className="absolute inset-0 bg-terra-black/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                    </div>
+
+                    {/* Product Info & Action */}
+                    <div className="p-5 md:p-8 flex flex-col flex-grow bg-white relative z-20">
+                      <div className="mb-4 md:mb-6">
+                        <h3 className="text-lg md:text-xl font-display font-black text-terra-black uppercase tracking-tight mb-1">
+                          {prod.name}
                         </h3>
-
-                        {vendor && (
-                          <p className="text-xs font-bold text-terra-black/55 mt-1">
-                            {vendor.shop_name}
-                          </p>
-                        )}
-
-                        <p className="text-sm text-terra-black/70 mt-3 line-clamp-2 leading-relaxed">
-                          {product.description}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="px-6 pb-6 pt-3 border-t border-terra-black/8 flex items-center justify-between gap-3">
-                      <div>
-                        <p className="font-display font-black text-lg text-terra-black">
-                          {formatRupiah(product.price)}
-                        </p>
-                        <p className="text-xs font-semibold text-terra-black/55">
-                          Min. order {product.min_order} pcs
+                        <p className="text-xs md:text-sm text-gray-500 font-medium">
+                          {vendor?.shop_name} • Min. {prod.min_order} pcs
                         </p>
                       </div>
 
-                      <button
-                        type="button"
-                        onClick={() => openCheckout(product)}
-                        className="inline-flex items-center gap-2 bg-terra-black text-white px-5 py-3 rounded-full text-xs font-bold uppercase tracking-wider hover:bg-terra-blue hover:text-terra-black transition-colors cursor-pointer"
-                      >
-                        <ShoppingBag size={14} />
-                        Pesan
-                      </button>
+                      <div className="mt-auto flex items-center justify-between">
+                        <span className="text-xl md:text-2xl font-black text-terra-black font-display">
+                          {formatRupiah(prod.price)}
+                        </span>
+
+                        <button
+                          type="button"
+                          onClick={() => openCheckout(prod)}
+                          className="bg-terra-black text-white w-10 h-10 md:w-12 md:h-12 rounded-full flex items-center justify-center hover:bg-terra-blue hover:text-terra-black transition-colors duration-300 shadow-lg shrink-0 cursor-pointer active:scale-95"
+                          aria-label={`Pesan ${prod.name}`}
+                        >
+                          <svg
+                            className="w-4 h-4 md:w-5 md:h-5"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth="2"
+                              d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"
+                            />
+                          </svg>
+                        </button>
+                      </div>
                     </div>
-                  </article>
+                  </motion.div>
                 );
               })}
             </div>
           )}
-        </div>
-      </section>
-
-      {/* Vendor Directory Section */}
-      <section id="vendors" className="py-16 px-6 bg-slate-50 border-t border-terra-black/10">
-        <div className="max-w-7xl mx-auto">
-          <div className="mb-8">
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-terra-blue-dark mb-2">
-              Jaringan Mitra
-            </p>
-            <h2 className="font-display font-black text-2xl sm:text-3xl uppercase tracking-tight text-terra-black">
-              Konveksi Terdaftar Se-Indonesia
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {convections.map((conv) => (
-              <div
-                key={conv.id}
-                className="rounded-3xl bg-white border border-terra-black/10 p-6 flex flex-col justify-between"
-              >
-                <div>
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="w-10 h-10 rounded-2xl bg-terra-blue flex items-center justify-center text-terra-black shrink-0">
-                      <Store size={18} />
-                    </div>
-                    <span
-                      className={`px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider ${
-                        conv.is_verified
-                          ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                          : "bg-amber-50 text-amber-700 border border-amber-200"
-                      }`}
-                    >
-                      {conv.is_verified ? "Terverifikasi" : "Menunggu Verifikasi"}
-                    </span>
-                  </div>
-                  <h3 className="font-display font-bold text-base text-terra-black mt-4">
-                    {conv.shop_name}
-                  </h3>
-                  <p className="text-xs font-semibold text-terra-black/60 mt-1 flex items-center gap-1">
-                    <MapPin size={13} />
-                    {conv.city}, {conv.province}
-                  </p>
-                  <p className="text-sm text-terra-black/70 mt-3 leading-relaxed">
-                    {conv.description}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
         </div>
       </section>
 
@@ -309,7 +316,7 @@ export default function CatalogSection() {
                 <p className="text-[11px] font-bold uppercase tracking-widest text-terra-black/70">
                   Checkout Katalog Vexio
                 </p>
-                <h3 className="font-display font-black text-lg text-terra-black">
+                <h3 className="font-display font-black text-lg text-terra-black uppercase">
                   {createdResult ? "Invoice Otomatis Terbit" : checkoutProduct.name}
                 </h3>
               </div>
