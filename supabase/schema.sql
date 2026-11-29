@@ -89,3 +89,7 @@ CREATE TABLE IF NOT EXISTS financial_records (
   record_date date NOT NULL DEFAULT CURRENT_DATE,
   created_at timestamp NOT NULL DEFAULT now()
 );
+
+GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
+GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO anon, authenticated, service_role;
+GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO anon, authenticated, service_role;
