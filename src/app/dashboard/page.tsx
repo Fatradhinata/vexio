@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import {
+  LayoutDashboard,
   TrendingUp,
   TrendingDown,
   Wallet,
@@ -10,9 +11,13 @@ import {
   PlusCircle,
   Receipt,
   Clock,
+  ArrowRight,
 } from "lucide-react";
 import { useVexio } from "@/lib/vexio-store";
 import { formatDateShort, formatRupiah } from "@/lib/format";
+import { PageHeaderBanner } from "@/components/ui/PageHeaderBanner";
+import { StatsCard } from "@/components/ui/StatsCard";
+import { SectionHeader } from "@/components/ui/SectionHeader";
 
 export default function DashboardOverviewPage() {
   const {
@@ -64,168 +69,137 @@ export default function DashboardOverviewPage() {
   const netProfit = totalIncome - totalExpense;
   const unpaidInvoices = scopedInvoices.filter((i) => i.payment_status !== "PAID");
 
-  const quickActions = [
-    { href: "/dashboard/catalog", label: "Tambah Produk", icon: PlusCircle },
-    { href: "/dashboard/orders", label: "Cek Invoice", icon: Receipt },
-    { href: "/dashboard/finance", label: "Catat Kas", icon: Wallet },
-  ];
-
   return (
-    <div className="space-y-8 pb-10">
-      {/* 1. Konvexi-style Command Center Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h2 className="font-display font-bold text-2xl tracking-tight text-terra-black">
-            Pusat Kendali Operasional
-          </h2>
-          <p className="text-sm text-slate-500 mt-1">
-            Halo <span className="font-bold text-terra-blue-dark">{displayName}</span>, berikut
-            ringkasan katalog, pesanan, invoice otomatis, dan keuangan usaha konveksi Anda.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          {quickActions.map((act) => {
-            const Icon = act.icon;
-            return (
-              <Link
-                key={act.href}
-                href={act.href}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-terra-blue/35 text-xs font-bold text-terra-black shadow-xs transition-colors"
-              >
-                <Icon size={14} className="text-terra-blue-dark" />
-                {act.label}
-              </Link>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* 2. 4-Column KPI Bento Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        <div className="rounded-2xl bg-white border border-slate-200 p-6 shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-              Laba Bersih
-            </span>
-            <div className="h-9 w-9 rounded-xl bg-terra-blue/40 text-terra-black flex items-center justify-center">
-              <Wallet size={18} />
-            </div>
-          </div>
-          <p className="font-display font-black text-2xl text-terra-black mt-3">
-            {formatRupiah(netProfit)}
-          </p>
-          <p className="text-xs text-slate-500 mt-1">Pemasukan dikurangi pengeluaran</p>
-        </div>
-
-        <div className="rounded-2xl bg-white border border-slate-200 p-6 shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-              Total Pemasukan
-            </span>
-            <div className="h-9 w-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
-              <TrendingUp size={18} />
-            </div>
-          </div>
-          <p className="font-display font-black text-2xl text-terra-black mt-3">
-            {formatRupiah(totalIncome)}
-          </p>
-          <p className="text-xs text-slate-500 mt-1">Dari invoice lunas &amp; manual</p>
-        </div>
-
-        <div className="rounded-2xl bg-white border border-slate-200 p-6 shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-              Total Pengeluaran
-            </span>
-            <div className="h-9 w-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
-              <TrendingDown size={18} />
-            </div>
-          </div>
-          <p className="font-display font-black text-2xl text-terra-black mt-3">
-            {formatRupiah(totalExpense)}
-          </p>
-          <p className="text-xs text-slate-500 mt-1">Bahan baku &amp; operasional</p>
-        </div>
-
-        <div className="rounded-2xl bg-white border border-slate-200 p-6 shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-              Tagihan Berjalan
-            </span>
-            <div className="h-9 w-9 rounded-xl bg-terra-black text-terra-blue flex items-center justify-center">
-              <FileText size={18} />
-            </div>
-          </div>
-          <p className="font-display font-black text-2xl text-terra-black mt-3">
-            {unpaidInvoices.length} Invoice
-          </p>
-          <p className="text-xs text-slate-500 mt-1">
-            {scopedOrders.length} pesanan • {scopedProducts.length} produk katalog
-          </p>
-        </div>
-      </div>
-
-      {/* 3. Two-Column Operational Split */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Left: Recent Auto-Generated Invoices */}
-        <div className="lg:col-span-7 rounded-2xl bg-white border border-slate-200 shadow-xs overflow-hidden">
-          <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
-            <div>
-              <h3 className="font-display font-bold text-sm uppercase tracking-tight text-terra-black">
-                Invoice Terbaru (Auto-Generated)
-              </h3>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Terbit otomatis saat customer checkout dari katalog.
-              </p>
-            </div>
+    <div className="space-y-5 pb-10">
+      <PageHeaderBanner
+        icon={LayoutDashboard}
+        title="Pusat Kendali Operasional"
+        badgeText={currentRole}
+        description={`Halo ${displayName}, berikut ringkasan katalog, pesanan, invoice otomatis, dan keuangan usaha konveksi Anda.`}
+        variant="terra"
+        actionButton={
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href="/dashboard/catalog"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-white/10 border border-white/20 px-4 py-2.5 text-xs font-extrabold text-white hover:bg-white/20 active:scale-95 transition-all"
+            >
+              <PlusCircle className="w-4 h-4" />
+              Tambah Produk
+            </Link>
             <Link
               href="/dashboard/orders"
-              className="text-xs font-bold text-terra-blue-dark hover:underline"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#BDE0FF] px-4 py-2.5 text-xs font-extrabold text-[#1A1A1A] hover:bg-white active:scale-95 transition-all shadow-lg"
+            >
+              <Receipt className="w-4 h-4" />
+              Kelola Invoice
+            </Link>
+          </div>
+        }
+      />
+
+      {/* 4-Column StatsCard Grid (style_vexio.md §3) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <StatsCard
+          label="Laba Bersih"
+          value={formatRupiah(netProfit)}
+          sub="Pemasukan dikurangi pengeluaran"
+          Icon={Wallet}
+          color="text-[#57B0FF]"
+          bgColor="bg-[#BDE0FF]/35"
+          iconBg="bg-[#BDE0FF]"
+          trend={netProfit >= 0 ? "Saldo Positif" : "Defisit"}
+          trendDirection={netProfit >= 0 ? "up" : "down"}
+        />
+
+        <StatsCard
+          label="Total Pemasukan"
+          value={formatRupiah(totalIncome)}
+          sub="Invoice lunas & kas masuk"
+          Icon={TrendingUp}
+          color="text-emerald-600"
+          bgColor="bg-emerald-50"
+          iconBg="bg-emerald-200"
+          trend="Otomatis dari PAID"
+          trendDirection="up"
+        />
+
+        <StatsCard
+          label="Total Pengeluaran"
+          value={formatRupiah(totalExpense)}
+          sub="Bahan baku & operasional"
+          Icon={TrendingDown}
+          color="text-rose-600"
+          bgColor="bg-rose-50"
+          iconBg="bg-rose-200"
+          trend="Tercatat manual"
+          trendDirection="down"
+        />
+
+        <StatsCard
+          label="Tagihan Tertunda"
+          value={`${unpaidInvoices.length} Invoice`}
+          sub={`${scopedOrders.length} pesanan • ${scopedProducts.length} produk`}
+          Icon={FileText}
+          color={unpaidInvoices.length > 0 ? "text-red-600" : "text-slate-600"}
+          bgColor="bg-amber-50"
+          iconBg="bg-red-200"
+          alert={unpaidInvoices.length > 0}
+        />
+      </div>
+
+      {/* Section: Two-Column Operational Split */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 pt-1">
+        <div className="lg:col-span-7 space-y-3">
+          <div className="flex items-center justify-between">
+            <SectionHeader icon={FileText} title="Invoice Otomatis Terbaru" />
+            <Link
+              href="/dashboard/orders"
+              className="inline-flex items-center gap-1 text-xs font-extrabold text-[#1A1A1A] hover:text-[#57B0FF] transition-colors"
             >
               Lihat Semua
+              <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
 
-          <div className="divide-y divide-slate-100">
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden divide-y divide-slate-100">
             {scopedInvoices.slice(0, 5).map((inv) => {
               const order = orders.find((o) => o.id === inv.order_id);
               const vendor = convections.find((c) => c.id === inv.convection_id);
               return (
                 <div
                   key={inv.id}
-                  className="px-6 py-4 flex items-center justify-between gap-3 hover:bg-slate-50/70 transition-colors"
+                  className="px-5 py-4 flex items-center justify-between gap-3 hover:bg-slate-50/80 transition-colors"
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="font-display font-bold text-sm text-terra-black">
+                      <span className="font-display font-black text-sm text-slate-900">
                         {inv.invoice_number}
                       </span>
                       <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                        className={`px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider border ${
                           inv.payment_status === "PAID"
-                            ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                            ? "bg-emerald-100 text-emerald-700 border-emerald-200"
                             : inv.payment_status === "WAITING_VERIFICATION"
-                            ? "bg-terra-blue/50 text-terra-black"
-                            : "bg-amber-50 text-amber-700 border border-amber-200"
+                            ? "bg-blue-100 text-blue-700 border-blue-200"
+                            : "bg-amber-100 text-amber-700 border-amber-200"
                         }`}
                       >
                         {inv.payment_status}
                       </span>
                     </div>
-                    <p className="text-xs text-slate-500 mt-0.5 truncate flex items-center gap-1.5">
+                    <p className="text-xs font-semibold text-slate-500 mt-1 truncate flex items-center gap-1.5">
                       <span>{order?.customer_name || "Customer"}</span>
                       <span>•</span>
                       <span>{vendor?.shop_name}</span>
                       <span>•</span>
                       <span className="inline-flex items-center gap-1">
-                        <Clock size={11} />
+                        <Clock className="w-3 h-3" />
                         {formatDateShort(inv.issued_at)}
                       </span>
                     </p>
                   </div>
 
-                  <span className="font-display font-bold text-sm text-terra-black shrink-0">
+                  <span className="font-display font-black text-sm text-slate-900 tabular-nums shrink-0">
                     {formatRupiah(inv.total_amount)}
                   </span>
                 </div>
@@ -233,48 +207,47 @@ export default function DashboardOverviewPage() {
             })}
 
             {scopedInvoices.length === 0 && (
-              <div className="p-8 text-center text-sm text-slate-500 flex flex-col items-center gap-2">
-                <Package size={22} className="text-slate-300" />
+              <div className="p-8 text-center text-sm font-semibold text-slate-500 flex flex-col items-center gap-2">
+                <Package className="w-6 h-6 text-slate-300" />
                 Belum ada invoice untuk toko ini.
               </div>
             )}
           </div>
         </div>
 
-        {/* Right: Recent Bookkeeping Records */}
-        <div className="lg:col-span-5 rounded-2xl bg-white border border-slate-200 shadow-xs overflow-hidden">
-          <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
-            <div>
-              <h3 className="font-display font-bold text-sm uppercase tracking-tight text-terra-black">
-                Mutasi Pembukuan
-              </h3>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Pemasukan invoice &amp; pengeluaran operasional.
-              </p>
-            </div>
+        <div className="lg:col-span-5 space-y-3">
+          <div className="flex items-center justify-between">
+            <SectionHeader
+              icon={Wallet}
+              title="Arus Kas Terakhir"
+              accentClass="bg-emerald-100 text-emerald-700"
+            />
             <Link
               href="/dashboard/finance"
-              className="text-xs font-bold text-terra-blue-dark hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-extrabold text-[#1A1A1A] hover:text-emerald-700 transition-colors"
             >
-              Kelola Kas
+              Buka Pembukuan
+              <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
 
-          <div className="divide-y divide-slate-100">
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden divide-y divide-slate-100">
             {scopedFinance.slice(0, 5).map((rec) => (
               <div
                 key={rec.id}
-                className="px-6 py-4 flex items-center justify-between gap-3 hover:bg-slate-50/70 transition-colors"
+                className="px-5 py-4 flex items-center justify-between gap-3 hover:bg-slate-50/80 transition-colors"
               >
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold text-terra-black truncate">
+                  <p className="text-xs font-black uppercase tracking-wider text-slate-800 truncate">
                     {rec.category}
                   </p>
-                  <p className="text-xs text-slate-500 truncate mt-0.5">{rec.description}</p>
+                  <p className="text-xs font-medium text-slate-500 truncate mt-0.5">
+                    {rec.description}
+                  </p>
                 </div>
                 <span
-                  className={`font-display font-bold text-sm shrink-0 ${
-                    rec.type === "INCOME" ? "text-emerald-700" : "text-rose-600"
+                  className={`font-display font-black text-sm tabular-nums shrink-0 ${
+                    rec.type === "INCOME" ? "text-emerald-600" : "text-rose-500"
                   }`}
                 >
                   {rec.type === "INCOME" ? "+" : "-"} {formatRupiah(rec.amount)}
