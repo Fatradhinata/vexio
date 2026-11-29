@@ -61,6 +61,7 @@ export default function DashboardShell({ children }: { children: React.ReactNode
   const {
     currentRole,
     setCurrentRole,
+    dbConnected,
     convections,
     activeConvectionId,
     setActiveConvectionId,
@@ -216,10 +217,19 @@ export default function DashboardShell({ children }: { children: React.ReactNode
             >
               <Menu size={20} />
             </button>
-            <div>
+            <div className="flex items-center gap-2.5">
               <h1 className="font-display font-black text-sm sm:text-base uppercase tracking-tight text-terra-black">
                 Vexio Workspace
               </h1>
+              <span
+                className={`hidden md:inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                  dbConnected
+                    ? "bg-emerald-100 text-emerald-800"
+                    : "bg-amber-100 text-amber-800"
+                }`}
+              >
+                {dbConnected ? "Supabase Live" : "Demo Local"}
+              </span>
             </div>
           </div>
 
