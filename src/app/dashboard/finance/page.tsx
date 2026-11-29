@@ -1,9 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { motion } from "framer-motion";
 import { Plus, TrendingUp, TrendingDown, Wallet, X } from "lucide-react";
 import { useVexio } from "@/lib/vexio-store";
 import { formatRupiah } from "@/lib/format";
+import { PageHeaderBanner } from "@/components/ui/PageHeaderBanner";
+import { StatsCard } from "@/components/ui/StatsCard";
+import { SectionHeader } from "@/components/ui/SectionHeader";
 import type { FinancialType } from "@/types/vexio";
 
 export default function FinanceBookkeepingPage() {
@@ -18,16 +22,14 @@ export default function FinanceBookkeepingPage() {
   const [description, setDescription] = useState("");
   const [recordDate, setRecordDate] = useState("2026-11-29");
 
-  const scopedRecords = (
-    currentRole === "VENDOR"
-      ? financialRecords.filter((f) => f.convection_id === activeConvectionId)
-      : financialRecords
-  ).filter((f) => (filterType === "ALL" ? true : f.type === filterType));
-
   const allScoped =
     currentRole === "VENDOR"
       ? financialRecords.filter((f) => f.convection_id === activeConvectionId)
       : financialRecords;
+
+  const scopedRecords = allScoped.filter((f) =>
+    filterType === "ALL" ? true : f.type === filterType
+  );
 
   const totalIncome = allScoped
     .filter((f) => f.type === "INCOME")
@@ -39,10 +41,10 @@ export default function FinanceBookkeepingPage() {
 
   const netProfit = totalIncome - totalExpense;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!description.trim() || amount <= 0) return;
-    addFinancialRecord({
+    await addFinancialRecord({
       type,
       category,
       amount: Number(amount),
@@ -54,84 +56,91 @@ export default function FinanceBookkeepingPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-terra-blue-dark">
-            Keuangan Sederhana
-          </p>
-          <h2 className="font-display font-black text-2xl uppercase tracking-tight text-terra-black mt-1">
-            Pembukuan Konveksi
-          </h2>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => setIsModalOpen(true)}
-          className="inline-flex items-center gap-2 bg-terra-black text-white px-5 py-3 rounded-full text-xs font-bold uppercase tracking-wider hover:bg-terra-blue hover:text-terra-black transition-colors cursor-pointer self-start"
-        >
-          <Plus size={15} />
-          Catat Transaksi
-        </button>
-      </div>
-
-      {/* Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-        <div className="rounded-3xl bg-white border border-terra-black/10 p-6">
-          <div className="flex items-center justify-between text-emerald-700">
-            <span className="text-xs font-bold uppercase tracking-wider">Pemasukan</span>
-            <TrendingUp size={18} />
-          </div>
-          <p className="font-display font-black text-2xl text-terra-black mt-2">
-            {formatRupiah(totalIncome)}
-          </p>
-        </div>
-
-        <div className="rounded-3xl bg-white border border-terra-black/10 p-6">
-          <div className="flex items-center justify-between text-rose-600">
-            <span className="text-xs font-bold uppercase tracking-wider">Pengeluaran</span>
-            <TrendingDown size={18} />
-          </div>
-          <p className="font-display font-black text-2xl text-terra-black mt-2">
-            {formatRupiah(totalExpense)}
-          </p>
-        </div>
-
-        <div className="rounded-3xl bg-terra-blue border border-terra-black/15 p-6">
-          <div className="flex items-center justify-between text-terra-black">
-            <span className="text-xs font-bold uppercase tracking-wider">Laba Bersih</span>
-            <Wallet size={18} />
-          </div>
-          <p className="font-display font-black text-2xl text-terra-black mt-2">
-            {formatRupiah(netProfit)}
-          </p>
-        </div>
-      </div>
-
-      {/* Filter Pills */}
-      <div className="flex gap-2">
-        {(["ALL", "INCOME", "EXPENSE"] as const).map((t) => (
+    <div className="space-y-5 pb-10">
+      <PageHeaderBanner
+        icon={Wallet}
+        title="Pembukuan Konveksi"
+        badgeText="Keuangan"
+        description="Catat pemasukan dan pengeluaran operasional konveksi. Pelunasan invoice otomatis masuk sebagai pemasukan."
+        variant="emerald"
+        actionButton={
           <button
-            key={t}
             type="button"
-            onClick={() => setFilterType(t)}
-            className={`px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider cursor-pointer transition-colors ${
-              filterType === t
-                ? "bg-terra-black text-white"
-                : "bg-white border border-terra-black/15 text-terra-black/70 hover:bg-terra-blue/30"
-            }`}
+            onClick={() => setIsModalOpen(true)}
+            className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-5 py-3 text-xs font-extrabold uppercase tracking-wider text-white hover:bg-emerald-600 active:scale-95 transition-all cursor-pointer shadow-lg shadow-emerald-500/25"
           >
-            {t === "ALL" ? "Semua" : t === "INCOME" ? "Pemasukan" : "Pengeluaran"}
+            <Plus className="w-4 h-4" />
+            Catat Transaksi
           </button>
-        ))}
+        }
+      />
+
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <StatsCard
+          label="Total Pemasukan"
+          value={formatRupiah(totalIncome)}
+          sub="Penjualan invoice & kas masuk"
+          Icon={TrendingUp}
+          color="text-emerald-600"
+          bgColor="bg-emerald-50"
+          iconBg="bg-emerald-200"
+          trend="Arus Masuk"
+          trendDirection="up"
+        />
+        <StatsCard
+          label="Total Pengeluaran"
+          value={formatRupiah(totalExpense)}
+          sub="Bahan baku, sablon & gaji"
+          Icon={TrendingDown}
+          color="text-rose-600"
+          bgColor="bg-rose-50"
+          iconBg="bg-rose-200"
+          trend="Arus Keluar"
+          trendDirection="down"
+        />
+        <StatsCard
+          label="Laba Bersih"
+          value={formatRupiah(netProfit)}
+          sub="Selisih pemasukan & pengeluaran"
+          Icon={Wallet}
+          color="text-[#57B0FF]"
+          bgColor="bg-[#BDE0FF]/40"
+          iconBg="bg-[#BDE0FF]"
+          alert={netProfit < 0}
+        />
       </div>
 
-      {/* Mutasi Table */}
-      <div className="rounded-3xl bg-white border border-terra-black/10 overflow-hidden">
+      <div className="flex items-center justify-between flex-wrap gap-3">
+        <SectionHeader
+          icon={Wallet}
+          title="Arus Aktivitas Pembukuan"
+          accentClass="bg-emerald-100 text-emerald-700"
+        />
+
+        <div className="flex gap-1.5 bg-white border border-slate-200 rounded-xl p-1 shadow-xs">
+          {(["ALL", "INCOME", "EXPENSE"] as const).map((t) => (
+            <button
+              key={t}
+              type="button"
+              onClick={() => setFilterType(t)}
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-extrabold uppercase tracking-wider transition-all cursor-pointer ${
+                filterType === t
+                  ? "bg-[#1A1A1A] text-[#BDE0FF]"
+                  : "text-slate-500 hover:bg-slate-50"
+              }`}
+            >
+              {t === "ALL" ? "Semua" : t === "INCOME" ? "Pemasukan" : "Pengeluaran"}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Mutasi Table (style_vexio.md §10) */}
+      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-terra-black text-white text-[11px] font-bold uppercase tracking-wider">
+              <tr className="bg-slate-50/95 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-widest">
                 <th className="py-3.5 px-5">Tanggal</th>
                 <th className="py-3.5 px-5">Tipe</th>
                 <th className="py-3.5 px-5">Kategori</th>
@@ -139,60 +148,65 @@ export default function FinanceBookkeepingPage() {
                 <th className="py-3.5 px-5 text-right">Nominal</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-terra-black/8 text-sm">
-              {scopedRecords.map((rec) => (
-                <tr key={rec.id} className="hover:bg-slate-50">
-                  <td className="py-3.5 px-5 font-medium text-terra-black/75 whitespace-nowrap">
+            <tbody className="divide-y divide-slate-100 text-sm">
+              {scopedRecords.map((rec, idx) => (
+                <motion.tr
+                  key={rec.id}
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.2, delay: idx * 0.03 }}
+                  className="hover:bg-slate-50/80 transition-colors"
+                >
+                  <td className="py-3.5 px-5 font-semibold text-slate-600 whitespace-nowrap">
                     {rec.record_date}
                   </td>
                   <td className="py-3.5 px-5">
                     <span
-                      className={`px-2.5 py-1 rounded-full text-[11px] font-bold uppercase ${
+                      className={`px-2.5 py-0.5 rounded-md text-[10px] font-black uppercase border ${
                         rec.type === "INCOME"
-                          ? "bg-emerald-100 text-emerald-800"
-                          : "bg-rose-100 text-rose-800"
+                          ? "bg-emerald-100 text-emerald-700 border-emerald-200"
+                          : "bg-rose-100 text-rose-700 border-rose-200"
                       }`}
                     >
                       {rec.type}
                     </span>
                   </td>
-                  <td className="py-3.5 px-5 font-semibold text-terra-black">{rec.category}</td>
-                  <td className="py-3.5 px-5 text-terra-black/75">
+                  <td className="py-3.5 px-5 font-extrabold text-slate-900">{rec.category}</td>
+                  <td className="py-3.5 px-5 text-slate-600 font-medium">
                     {rec.description}
                     {rec.invoice_id && (
-                      <span className="ml-2 px-2 py-0.5 rounded-full bg-terra-blue/50 text-terra-black text-[10px] font-bold uppercase">
+                      <span className="ml-2 px-2 py-0.5 rounded-md bg-[#BDE0FF]/50 text-[#1A1A1A] text-[10px] font-black uppercase">
                         Auto Invoice
                       </span>
                     )}
                   </td>
                   <td
-                    className={`py-3.5 px-5 text-right font-display font-bold whitespace-nowrap ${
-                      rec.type === "INCOME" ? "text-emerald-700" : "text-rose-600"
+                    className={`py-3.5 px-5 text-right font-display font-black tabular-nums whitespace-nowrap ${
+                      rec.type === "INCOME" ? "text-emerald-600" : "text-rose-500"
                     }`}
                   >
                     {rec.type === "INCOME" ? "+" : "-"} {formatRupiah(rec.amount)}
                   </td>
-                </tr>
+                </motion.tr>
               ))}
             </tbody>
           </table>
         </div>
       </div>
 
-      {/* Add Transaction Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 bg-terra-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl border border-terra-black/15 w-full max-w-md overflow-hidden shadow-2xl">
-            <div className="bg-terra-blue px-6 py-4 flex items-center justify-between border-b border-terra-black/10">
-              <h3 className="font-display font-black text-base uppercase text-terra-black">
+        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl border border-slate-200 w-full max-w-md overflow-hidden shadow-2xl">
+            <div className="bg-gradient-to-r from-[#1A1A1A] to-slate-900 px-6 py-4 flex items-center justify-between text-white">
+              <h3 className="font-display font-black text-base uppercase">
                 Catat Pembukuan
               </h3>
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
-                className="p-1.5 rounded-full bg-white/70 hover:bg-white cursor-pointer"
+                className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 cursor-pointer"
               >
-                <X size={16} />
+                <X className="w-4 h-4" />
               </button>
             </div>
 
@@ -204,10 +218,10 @@ export default function FinanceBookkeepingPage() {
                     setType("INCOME");
                     setCategory("Penjualan Offline");
                   }}
-                  className={`py-2.5 rounded-full text-xs font-bold uppercase tracking-wider cursor-pointer border ${
+                  className={`py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wider cursor-pointer border active:scale-95 transition-all ${
                     type === "INCOME"
-                      ? "bg-terra-black text-terra-blue border-terra-black"
-                      : "bg-white text-terra-black/70 border-terra-black/15"
+                      ? "bg-emerald-600 text-white border-emerald-600"
+                      : "bg-white text-slate-600 border-slate-200"
                   }`}
                 >
                   Pemasukan
@@ -218,10 +232,10 @@ export default function FinanceBookkeepingPage() {
                     setType("EXPENSE");
                     setCategory("Bahan Baku");
                   }}
-                  className={`py-2.5 rounded-full text-xs font-bold uppercase tracking-wider cursor-pointer border ${
+                  className={`py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wider cursor-pointer border active:scale-95 transition-all ${
                     type === "EXPENSE"
-                      ? "bg-terra-black text-terra-blue border-terra-black"
-                      : "bg-white text-terra-black/70 border-terra-black/15"
+                      ? "bg-rose-600 text-white border-rose-600"
+                      : "bg-white text-slate-600 border-slate-200"
                   }`}
                 >
                   Pengeluaran
@@ -230,7 +244,7 @@ export default function FinanceBookkeepingPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-terra-black/70 mb-1.5">
+                  <label className="block text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-1.5">
                     Kategori
                   </label>
                   <input
@@ -238,11 +252,11 @@ export default function FinanceBookkeepingPage() {
                     required
                     value={category}
                     onChange={(e) => setCategory(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-terra-black/20 text-sm focus:outline-none"
+                    className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-semibold focus:ring-2 focus:ring-emerald-400 outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-terra-black/70 mb-1.5">
+                  <label className="block text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-1.5">
                     Tanggal
                   </label>
                   <input
@@ -250,13 +264,13 @@ export default function FinanceBookkeepingPage() {
                     required
                     value={recordDate}
                     onChange={(e) => setRecordDate(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-terra-black/20 text-sm focus:outline-none"
+                    className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-semibold focus:ring-2 focus:ring-emerald-400 outline-none"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-terra-black/70 mb-1.5">
+                <label className="block text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-1.5">
                   Nominal (IDR)
                 </label>
                 <input
@@ -265,12 +279,12 @@ export default function FinanceBookkeepingPage() {
                   required
                   value={amount}
                   onChange={(e) => setAmount(Number(e.target.value))}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-terra-black/20 text-sm font-bold focus:outline-none"
+                  className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-black focus:ring-2 focus:ring-emerald-400 outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-terra-black/70 mb-1.5">
+                <label className="block text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-1.5">
                   Keterangan
                 </label>
                 <textarea
@@ -279,13 +293,13 @@ export default function FinanceBookkeepingPage() {
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Contoh: Beli kain combed 30s warna hitam 2 roll"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-terra-black/20 text-sm focus:outline-none"
+                  className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-semibold focus:ring-2 focus:ring-emerald-400 outline-none"
                 />
               </div>
 
               <button
                 type="submit"
-                className="w-full bg-terra-black text-white py-3.5 rounded-full text-xs font-bold uppercase tracking-widest hover:bg-terra-blue hover:text-terra-black border border-terra-black transition-colors cursor-pointer"
+                className="w-full bg-emerald-600 text-white py-3 rounded-xl text-xs font-extrabold uppercase tracking-widest hover:bg-emerald-700 active:scale-95 transition-all cursor-pointer shadow-lg shadow-emerald-600/25"
               >
                 Simpan Catatan
               </button>
