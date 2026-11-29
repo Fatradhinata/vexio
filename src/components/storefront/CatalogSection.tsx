@@ -67,11 +67,11 @@ export default function CatalogSection() {
     setCreatedResult(null);
   };
 
-  const handleCheckoutSubmit = (e: React.FormEvent) => {
+  const handleCheckoutSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!checkoutProduct) return;
     const safeQty = Math.max(checkoutProduct.min_order, quantity);
-    const result = placeOrder({
+    const result = await placeOrder({
       productId: checkoutProduct.id,
       customerName,
       quantity: safeQty,
