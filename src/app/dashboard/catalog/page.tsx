@@ -1,9 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, Trash2, Eye, EyeOff, X } from "lucide-react";
+import { motion } from "framer-motion";
+import { Plus, Trash2, Eye, EyeOff, X, Package, CheckCircle2, Layers } from "lucide-react";
 import { useVexio } from "@/lib/vexio-store";
 import { formatRupiah } from "@/lib/format";
+import { PageHeaderBanner } from "@/components/ui/PageHeaderBanner";
+import { StatsCard } from "@/components/ui/StatsCard";
+import { SectionHeader } from "@/components/ui/SectionHeader";
 
 const IMAGE_PRESETS = [
   { label: "Jersey 1", url: "/images/online-jersey-1.webp" },
@@ -38,10 +42,12 @@ export default function VendorCatalogPage() {
       ? products.filter((p) => p.convection_id === activeConvectionId)
       : products;
 
-  const handleCreate = (e: React.FormEvent) => {
+  const activeCount = visibleProducts.filter((p) => p.is_active).length;
+
+  const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) return;
-    addProduct({
+    await addProduct({
       name: name.trim(),
       category_id: categoryId,
       price: Number(price),
@@ -55,49 +61,80 @@ export default function VendorCatalogPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-terra-blue-dark">
-            Manajemen Etalase
-          </p>
-          <h2 className="font-display font-black text-2xl uppercase tracking-tight text-terra-black mt-1">
-            Katalog Produk Konveksi
-          </h2>
-        </div>
+    <div className="space-y-5 pb-10">
+      <PageHeaderBanner
+        icon={Package}
+        title="Katalog Produk Konveksi"
+        badgeText={`${visibleProducts.length} Item`}
+        description="Kelola etalase produk konveksi Anda. Produk aktif langsung tampil di marketplace publik Vexio."
+        variant="blue"
+        actionButton={
+          <button
+            type="button"
+            onClick={() => setIsModalOpen(true)}
+            className="inline-flex items-center gap-2 rounded-xl bg-[#BDE0FF] px-5 py-3 text-xs font-extrabold uppercase tracking-wider text-[#1A1A1A] hover:bg-white active:scale-95 transition-all cursor-pointer shadow-lg"
+          >
+            <Plus className="w-4 h-4" />
+            Tambah Produk
+          </button>
+        }
+      />
 
-        <button
-          type="button"
-          onClick={() => setIsModalOpen(true)}
-          className="inline-flex items-center gap-2 bg-terra-black text-white px-5 py-3 rounded-full text-xs font-bold uppercase tracking-wider hover:bg-terra-blue hover:text-terra-black transition-colors cursor-pointer self-start"
-        >
-          <Plus size={15} />
-          Tambah Produk
-        </button>
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <StatsCard
+          label="Total Produk"
+          value={`${visibleProducts.length} Produk`}
+          Icon={Package}
+          color="text-[#57B0FF]"
+          bgColor="bg-[#BDE0FF]/40"
+          iconBg="bg-[#BDE0FF]"
+        />
+        <StatsCard
+          label="Tayang di Katalog"
+          value={`${activeCount} Aktif`}
+          Icon={CheckCircle2}
+          color="text-emerald-600"
+          bgColor="bg-emerald-50"
+          iconBg="bg-emerald-200"
+        />
+        <StatsCard
+          label="Kategori Tersedia"
+          value={`${categories.length} Kategori`}
+          Icon={Layers}
+          color="text-slate-700"
+          bgColor="bg-slate-100"
+          iconBg="bg-slate-200"
+        />
       </div>
 
+      <SectionHeader icon={Package} title="Daftar Produk Etalase" />
+
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-        {visibleProducts.map((prod) => {
+        {visibleProducts.map((prod, idx) => {
           const cat = categories.find((c) => c.id === prod.category_id);
           const vendor = convections.find((c) => c.id === prod.convection_id);
 
           return (
-            <div
+            <motion.div
               key={prod.id}
-              className="rounded-3xl bg-white border border-terra-black/10 overflow-hidden flex flex-col justify-between"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              whileHover={{ y: -3 }}
+              transition={{ duration: 0.2, delay: idx * 0.03 }}
+              className="rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden flex flex-col justify-between"
             >
               <div>
-                <div className="h-44 bg-terra-blue/25 relative overflow-hidden">
+                <div className="h-44 bg-[#BDE0FF]/25 relative overflow-hidden">
                   <img
                     src={prod.image_url}
                     alt={prod.name}
                     className="w-full h-full object-cover"
                   />
                   <span
-                    className={`absolute top-3 right-3 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                    className={`absolute top-3 right-3 px-2.5 py-1 rounded-md text-[10px] font-black uppercase tracking-wider border ${
                       prod.is_active
-                        ? "bg-terra-black text-terra-blue"
-                        : "bg-slate-200 text-slate-700"
+                        ? "bg-emerald-100 text-emerald-700 border-emerald-200"
+                        : "bg-slate-100 text-slate-600 border-slate-200"
                     }`}
                   >
                     {prod.is_active ? "Aktif" : "Nonaktif"}
@@ -105,68 +142,68 @@ export default function VendorCatalogPage() {
                 </div>
 
                 <div className="p-5">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-terra-blue-dark">
+                  <p className="text-[10px] font-black uppercase tracking-widest text-[#57B0FF]">
                     {cat?.name} • {vendor?.city}
                   </p>
-                  <h3 className="font-display font-bold text-base text-terra-black mt-1">
+                  <h3 className="font-display font-black text-base text-slate-900 mt-1">
                     {prod.name}
                   </h3>
-                  <p className="text-xs text-terra-black/65 mt-2 line-clamp-2">
+                  <p className="text-xs font-medium text-slate-500 mt-2 line-clamp-2">
                     {prod.description}
                   </p>
                   <div className="mt-4 flex items-baseline justify-between">
-                    <span className="font-display font-black text-base text-terra-black">
+                    <span className="font-display font-black text-base text-slate-900 tabular-nums">
                       {formatRupiah(prod.price)}
                     </span>
-                    <span className="text-xs font-semibold text-terra-black/55">
+                    <span className="text-xs font-bold text-slate-400">
                       MOQ {prod.min_order} pcs
                     </span>
                   </div>
                 </div>
               </div>
 
-              <div className="px-5 py-3.5 border-t border-terra-black/8 flex items-center justify-between gap-2 bg-slate-50/70">
+              <div className="px-5 py-3 border-t border-slate-100 flex items-center justify-between gap-2 bg-slate-50/70">
                 <button
                   type="button"
                   onClick={() => toggleProductActive(prod.id)}
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-terra-black/75 hover:text-terra-black cursor-pointer"
+                  className="inline-flex items-center gap-1.5 text-xs font-extrabold text-slate-700 hover:text-slate-950 active:scale-95 transition-all cursor-pointer"
                 >
-                  {prod.is_active ? <EyeOff size={14} /> : <Eye size={14} />}
+                  {prod.is_active ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                   {prod.is_active ? "Sembunyikan" : "Tampilkan"}
                 </button>
                 <button
                   type="button"
                   onClick={() => deleteProduct(prod.id)}
-                  className="inline-flex items-center gap-1 text-xs font-bold text-rose-600 hover:text-rose-700 cursor-pointer"
+                  className="inline-flex items-center gap-1 text-xs font-extrabold text-rose-600 hover:text-rose-700 active:scale-95 transition-all cursor-pointer"
                 >
-                  <Trash2 size={14} />
+                  <Trash2 className="w-3.5 h-3.5" />
                   Hapus
                 </button>
               </div>
-            </div>
+            </motion.div>
           );
         })}
       </div>
 
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 bg-terra-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl border border-terra-black/15 w-full max-w-lg overflow-hidden shadow-2xl">
-            <div className="bg-terra-blue px-6 py-4 flex items-center justify-between border-b border-terra-black/10">
-              <h3 className="font-display font-black text-base uppercase text-terra-black">
+        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl border border-slate-200 w-full max-w-lg overflow-hidden shadow-2xl">
+            <div className="bg-gradient-to-r from-[#1A1A1A] to-slate-900 px-6 py-4 flex items-center justify-between text-white">
+              <h3 className="font-display font-black text-base uppercase">
                 Tambah Produk Katalog
               </h3>
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
-                className="p-1.5 rounded-full bg-white/70 hover:bg-white cursor-pointer"
+                className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 cursor-pointer"
               >
-                <X size={16} />
+                <X className="w-4 h-4" />
               </button>
             </div>
 
             <form onSubmit={handleCreate} className="p-6 space-y-4">
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-terra-black/70 mb-1.5">
+                <label className="block text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-1.5">
                   Nama Produk
                 </label>
                 <input
@@ -175,19 +212,19 @@ export default function VendorCatalogPage() {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Contoh: Kaos Polo Lacoste Bordir"
-                  className="w-full px-4 py-2.5 rounded-xl border border-terra-black/20 text-sm focus:outline-none focus:border-terra-black"
+                  className="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-semibold focus:ring-2 focus:ring-[#57B0FF] outline-none"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-terra-black/70 mb-1.5">
+                  <label className="block text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-1.5">
                     Kategori
                   </label>
                   <select
                     value={categoryId}
                     onChange={(e) => setCategoryId(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl border border-terra-black/20 text-sm bg-white focus:outline-none"
+                    className="w-full px-3 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-semibold outline-none"
                   >
                     {categories.map((c) => (
                       <option key={c.id} value={c.id}>
@@ -198,7 +235,7 @@ export default function VendorCatalogPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-terra-black/70 mb-1.5">
+                  <label className="block text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-1.5">
                     Harga (IDR)
                   </label>
                   <input
@@ -207,12 +244,12 @@ export default function VendorCatalogPage() {
                     required
                     value={price}
                     onChange={(e) => setPrice(Number(e.target.value))}
-                    className="w-full px-3 py-2.5 rounded-xl border border-terra-black/20 text-sm font-bold focus:outline-none"
+                    className="w-full px-3 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-black outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-terra-black/70 mb-1.5">
+                  <label className="block text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-1.5">
                     Min. Order
                   </label>
                   <input
@@ -221,19 +258,19 @@ export default function VendorCatalogPage() {
                     required
                     value={minOrder}
                     onChange={(e) => setMinOrder(Number(e.target.value))}
-                    className="w-full px-3 py-2.5 rounded-xl border border-terra-black/20 text-sm font-bold focus:outline-none"
+                    className="w-full px-3 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-black outline-none"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-terra-black/70 mb-1.5">
-                  Pilih Foto Preset
+                <label className="block text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-1.5">
+                  Foto Preset
                 </label>
                 <select
                   value={imageUrl}
                   onChange={(e) => setImageUrl(e.target.value)}
-                  className="w-full px-3 py-2.5 rounded-xl border border-terra-black/20 text-sm bg-white focus:outline-none"
+                  className="w-full px-3 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-semibold outline-none"
                 >
                   {IMAGE_PRESETS.map((img) => (
                     <option key={img.url} value={img.url}>
@@ -244,7 +281,7 @@ export default function VendorCatalogPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-terra-black/70 mb-1.5">
+                <label className="block text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-1.5">
                   Deskripsi / Spesifikasi Bahan
                 </label>
                 <textarea
@@ -252,13 +289,13 @@ export default function VendorCatalogPage() {
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Jelaskan jenis kain, teknik sablon/bordir, dan estimasi pengerjaan..."
-                  className="w-full px-4 py-2.5 rounded-xl border border-terra-black/20 text-sm focus:outline-none focus:border-terra-black"
+                  className="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-semibold focus:ring-2 focus:ring-[#57B0FF] outline-none"
                 />
               </div>
 
               <button
                 type="submit"
-                className="w-full bg-terra-black text-white py-3.5 rounded-full text-xs font-bold uppercase tracking-widest hover:bg-terra-blue hover:text-terra-black border border-terra-black transition-colors cursor-pointer"
+                className="w-full bg-[#1A1A1A] text-[#BDE0FF] py-3.5 rounded-xl text-xs font-extrabold uppercase tracking-widest hover:bg-[#57B0FF] hover:text-white active:scale-95 transition-all cursor-pointer shadow-lg"
               >
                 Simpan ke Katalog
               </button>
