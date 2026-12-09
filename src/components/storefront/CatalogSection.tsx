@@ -162,7 +162,7 @@ export default function CatalogSection() {
                 href="/katalog"
                 className="inline-flex items-center gap-2 mt-4 text-xs font-black uppercase tracking-widest text-terra-black border-b-2 border-terra-black pb-1 hover:text-terra-blue-dark hover:border-terra-blue-dark transition-colors"
               >
-                <span>Buka Marketplace Katalog (/katalog)</span>
+                <span>Buka Marketplace Katalog</span>
                 <ArrowRight size={14} />
               </Link>
             </div>
