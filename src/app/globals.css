@@ -1,16 +1,23 @@
 @import "tailwindcss";
 
-@theme {
+@theme inline {
   --color-terra-blue: #BDE0FF;
-  --color-terra-blue-dark: #57B0FF;
+  --color-terra-blue-dark: #57b0ff;
   --color-terra-black: #1A1A1A;
-  --font-sans: var(--font-plus-jakarta-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-display: var(--font-unbounded), sans-serif;
+  --font-sans: var(--font-plus-jakarta-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-unbounded), system-ui, sans-serif;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--font-sans);
+  }
 }
 
 ::selection {
-  background-color: var(--color-terra-blue);
-  color: var(--color-terra-black);
+  background-color: #BDE0FF;
+  color: #1A1A1A;
 }
 
 @keyframes marquee {
@@ -23,5 +30,7 @@
 }
 
 .animate-marquee {
-  animation: marquee 26s linear infinite;
+  display: inline-block;
+  white-space: nowrap;
+  animation: marquee 15s linear infinite;
 }
