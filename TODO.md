@@ -26,11 +26,11 @@ Dokumen ini berisi daftar pekerjaan bertahap untuk menyelaraskan aplikasi **Vexi
 - [x] Tambah fitur **Tambah / Kelola Kategori Global** untuk Super Admin di `/dashboard/admin`.
 
 ## Fase 4: Polish Landing Page & Verifikasi End-to-End
-- [ ] Hubungkan klik kartu kategori di `ArenaSection` agar langsung scroll dan memfilter katalog di `#catalog`.
-- [ ] Beri feedback UI pada form newsletter di `FooterSection` agar tidak terasa tombol mati.
-- [ ] Uji coba alur lengkap end-to-end:
+- [x] Hubungkan klik kartu kategori di `ArenaSection` agar langsung scroll dan memfilter katalog di `#catalog`.
+- [x] Beri feedback UI pada form newsletter di `FooterSection` agar tidak terasa tombol mati.
+- [x] Uji coba alur lengkap end-to-end:
   1. Register Vendor baru -> Verifikasi oleh Super Admin.
   2. Vendor tambah & edit produk katalog.
   3. Customer login -> Checkout produk dari katalog -> Invoice otomatis terbit.
   4. Customer upload bukti bayar -> Vendor verifikasi `PAID` -> Otomatis tercatat di Pembukuan.
-- [ ] Build, commit per file, push ke `main`, dan deploy ulang ke Vercel Production.
+- [x] Build, commit per file, push ke `main`, dan deploy ulang ke Vercel Production.
