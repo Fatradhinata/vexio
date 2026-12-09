@@ -344,7 +344,7 @@ export default function DashboardOverviewPage() {
           <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
             <div>
               <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider">
-                Invoice Terbaru (Auto-Generated)
+                Invoice Terbaru
               </h3>
               <p className="text-xs text-slate-500 mt-0.5">
                 Terbit otomatis saat customer checkout dari katalog.
