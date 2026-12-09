@@ -8,24 +8,6 @@ import { useVexio } from "@/lib/vexio-store";
 import SilkBackground from "@/components/SilkBackground";
 import FinancialAbstractBackdrop from "@/components/FinancialAbstractBackdrop";
 
-const DEMO_ACCOUNTS = [
-  {
-    label: "Customer",
-    email: "andi@komunitas.id",
-    password: "hashed_demo_123",
-  },
-  {
-    label: "Vendor (Bandung)",
-    email: "budi@bandunggarment.id",
-    password: "hashed_demo_123",
-  },
-  {
-    label: "Super Admin",
-    email: "admin@vexio.id",
-    password: "hashed_demo_123",
-  },
-];
-
 export default function LoginPage() {
   const router = useRouter();
   const { refreshAuth } = useVexio();
@@ -150,26 +132,6 @@ export default function LoginPage() {
             {loading ? "Memproses..." : "Masuk"}
           </button>
         </form>
-
-        {/* Quick Demo Accounts */}
-        <div className="pt-4 border-t border-slate-200/70 space-y-2.5">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 text-center">
-            Akun Demo (Sekali Klik)
-          </p>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            {DEMO_ACCOUNTS.map((acc) => (
-              <button
-                key={acc.email}
-                type="button"
-                disabled={loading}
-                onClick={() => submitLogin(acc.email, acc.password)}
-                className="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-sky-50 hover:border-sky-300 text-[11px] font-bold text-slate-700 hover:text-sky-700 active:scale-95 transition-all cursor-pointer"
-              >
-                {acc.label}
-              </button>
-            ))}
-          </div>
-        </div>
 
         <p className="text-center text-xs text-slate-500">
           Belum punya akun?{" "}
