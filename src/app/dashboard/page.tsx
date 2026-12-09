@@ -2,22 +2,18 @@
 
 import Link from "next/link";
 import {
-  LayoutDashboard,
-  TrendingUp,
-  TrendingDown,
-  Wallet,
+  Coins,
   FileText,
   Package,
+  Wallet,
+  ArrowRight,
   PlusCircle,
   Receipt,
   Clock,
-  ArrowRight,
+  ShieldCheck,
 } from "lucide-react";
 import { useVexio } from "@/lib/vexio-store";
 import { formatDateShort, formatRupiah } from "@/lib/format";
-import { PageHeaderBanner } from "@/components/ui/PageHeaderBanner";
-import { StatsCard } from "@/components/ui/StatsCard";
-import { SectionHeader } from "@/components/ui/SectionHeader";
 
 export default function DashboardOverviewPage() {
   const {
@@ -68,126 +64,228 @@ export default function DashboardOverviewPage() {
 
   const netProfit = totalIncome - totalExpense;
   const unpaidInvoices = scopedInvoices.filter((i) => i.payment_status !== "PAID");
+  const totalReceivable = unpaidInvoices.reduce((acc, i) => acc + i.total_amount, 0);
+
+  const quickActions = [
+    { href: "/dashboard/catalog", label: "Tambah Produk", icon: PlusCircle },
+    { href: "/dashboard/orders", label: "Kelola Invoice", icon: Receipt },
+    { href: "/dashboard/finance", label: "Catat Kas", icon: Wallet },
+  ];
 
   return (
-    <div className="space-y-5 pb-10">
-      <PageHeaderBanner
-        icon={LayoutDashboard}
-        title="Pusat Kendali Operasional"
-        badgeText={currentRole}
-        description={`Halo ${displayName}, berikut ringkasan katalog, pesanan, invoice otomatis, dan keuangan usaha konveksi Anda.`}
-        variant="terra"
-        actionButton={
-          <div className="flex flex-wrap items-center gap-2">
-            <Link
-              href="/dashboard/catalog"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-white/10 border border-white/20 px-4 py-2.5 text-xs font-extrabold text-white hover:bg-white/20 active:scale-95 transition-all"
-            >
-              <PlusCircle className="w-4 h-4" />
-              Tambah Produk
-            </Link>
-            <Link
-              href="/dashboard/orders"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#BDE0FF] px-4 py-2.5 text-xs font-extrabold text-[#1A1A1A] hover:bg-white active:scale-95 transition-all shadow-lg"
-            >
-              <Receipt className="w-4 h-4" />
-              Kelola Invoice
-            </Link>
-          </div>
-        }
-      />
+    <div className="space-y-8 pb-10">
+      {/* 1. Konvexi Header Section */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 className="text-2xl font-bold tracking-tight text-slate-900">
+            Pusat Kendali Operasional
+          </h2>
+          <p className="text-slate-500 text-sm mt-1">
+            Halo <span className="font-bold text-sky-600">{displayName}</span>, berikut adalah
+            ringkasan katalog, pesanan, invoice, dan keuangan konveksi Anda hari ini.
+          </p>
+        </div>
 
-      {/* 4-Column StatsCard Grid (style_vexio.md §3) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <StatsCard
-          label="Laba Bersih"
-          value={formatRupiah(netProfit)}
-          sub="Pemasukan dikurangi pengeluaran"
-          Icon={Wallet}
-          color="text-[#57B0FF]"
-          bgColor="bg-[#BDE0FF]/35"
-          iconBg="bg-[#BDE0FF]"
-          trend={netProfit >= 0 ? "Saldo Positif" : "Defisit"}
-          trendDirection={netProfit >= 0 ? "up" : "down"}
-        />
-
-        <StatsCard
-          label="Total Pemasukan"
-          value={formatRupiah(totalIncome)}
-          sub="Invoice lunas & kas masuk"
-          Icon={TrendingUp}
-          color="text-emerald-600"
-          bgColor="bg-emerald-50"
-          iconBg="bg-emerald-200"
-          trend="Otomatis dari PAID"
-          trendDirection="up"
-        />
-
-        <StatsCard
-          label="Total Pengeluaran"
-          value={formatRupiah(totalExpense)}
-          sub="Bahan baku & operasional"
-          Icon={TrendingDown}
-          color="text-rose-600"
-          bgColor="bg-rose-50"
-          iconBg="bg-rose-200"
-          trend="Tercatat manual"
-          trendDirection="down"
-        />
-
-        <StatsCard
-          label="Tagihan Tertunda"
-          value={`${unpaidInvoices.length} Invoice`}
-          sub={`${scopedOrders.length} pesanan • ${scopedProducts.length} produk`}
-          Icon={FileText}
-          color={unpaidInvoices.length > 0 ? "text-red-600" : "text-slate-600"}
-          bgColor="bg-amber-50"
-          iconBg="bg-red-200"
-          alert={unpaidInvoices.length > 0}
-        />
+        <div className="flex items-center gap-1 bg-white border border-slate-200 rounded-xl p-1 shadow-xs w-fit">
+          <span className="px-3 py-1.5 text-xs font-bold rounded-lg bg-sky-600 text-white shadow-sm">
+            Bulan Ini
+          </span>
+          <span className="px-3 py-1.5 text-xs font-bold rounded-lg text-slate-500">
+            {currentRole}
+          </span>
+        </div>
       </div>
 
-      {/* Section: Two-Column Operational Split */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 pt-1">
-        <div className="lg:col-span-7 space-y-3">
-          <div className="flex items-center justify-between">
-            <SectionHeader icon={FileText} title="Invoice Otomatis Terbaru" />
-            <Link
-              href="/dashboard/orders"
-              className="inline-flex items-center gap-1 text-xs font-extrabold text-[#1A1A1A] hover:text-[#57B0FF] transition-colors"
-            >
+      {/* 1b. Konvexi Quick Action Bar */}
+      <div className="flex flex-wrap items-center gap-2">
+        {quickActions.map((action) => (
+          <Link
+            key={action.href}
+            href={action.href}
+            className="inline-flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-700 shadow-xs hover:border-sky-300 hover:text-sky-600 hover:shadow-md transition-all"
+          >
+            <action.icon className="h-4 w-4" />
+            <span>{action.label}</span>
+          </Link>
+        ))}
+      </div>
+
+      {/* 2. Konvexi Horizontal Pipeline Map (Blue Theme) */}
+      <div>
+        <div className="flex items-center gap-2 mb-4">
+          <div className="h-2 w-2 rounded-full bg-sky-500 animate-pulse" />
+          <h3 className="text-xs font-bold text-slate-400 uppercase tracking-widest">
+            Alur Kerja Operasional Terpadu
+          </h3>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          {/* Card 1: Katalog */}
+          <Link
+            href="/dashboard/catalog"
+            className="group relative bg-white border border-slate-100 rounded-2xl p-6 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] hover:shadow-md hover:border-sky-200 transition-all cursor-pointer"
+          >
+            <div className="flex justify-between items-start mb-4">
+              <div className="p-3 rounded-xl bg-sky-50 text-sky-600">
+                <Package className="h-6 w-6" />
+              </div>
+              <span className="text-[10px] font-bold text-slate-400 bg-slate-50 px-2 py-1 rounded">
+                ETALASE
+              </span>
+            </div>
+            <div>
+              <p className="text-xs font-medium text-slate-500">Katalog Produk</p>
+              <h4 className="text-2xl font-extrabold text-slate-900 mt-1 tabular-nums">
+                {scopedProducts.length} Produk
+              </h4>
+              <p className="text-xs font-semibold text-sky-600 bg-sky-50 px-2 py-0.5 rounded w-fit mt-2">
+                {scopedProducts.filter((p) => p.is_active).length} Aktif di Marketplace
+              </p>
+            </div>
+            <div className="border-t border-slate-100 mt-4 pt-3 text-right">
+              <span className="text-xs font-bold text-sky-600 group-hover:text-sky-700 inline-flex items-center gap-1">
+                <span>Kelola Katalog</span>
+                <ArrowRight className="h-3 w-3" />
+              </span>
+            </div>
+          </Link>
+
+          {/* Card 2: Pesanan */}
+          <Link
+            href="/dashboard/orders"
+            className="group relative bg-white border border-slate-100 rounded-2xl p-6 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] hover:shadow-md hover:border-blue-200 transition-all cursor-pointer"
+          >
+            <div className="flex justify-between items-start mb-4">
+              <div className="p-3 rounded-xl bg-blue-50 text-blue-600">
+                <ShieldCheck className="h-6 w-6" />
+              </div>
+              <span className="text-[10px] font-bold text-slate-400 bg-slate-50 px-2 py-1 rounded">
+                PESANAN MASUK
+              </span>
+            </div>
+            <div>
+              <p className="text-xs font-medium text-slate-500">Total Pesanan</p>
+              <h4 className="text-2xl font-extrabold text-slate-900 mt-1 tabular-nums">
+                {scopedOrders.length} Order
+              </h4>
+              <p className="text-xs font-semibold text-blue-600 bg-blue-50 px-2 py-0.5 rounded w-fit mt-2">
+                {scopedOrders.filter((o) => o.status === "PROCESSING").length} Sedang Diproses
+              </p>
+            </div>
+            <div className="border-t border-slate-100 mt-4 pt-3 text-right">
+              <span className="text-xs font-bold text-sky-600 group-hover:text-sky-700 inline-flex items-center gap-1">
+                <span>Monitor Pesanan</span>
+                <ArrowRight className="h-3 w-3" />
+              </span>
+            </div>
+          </Link>
+
+          {/* Card 3: Tagihan / Invoice */}
+          <Link
+            href="/dashboard/orders"
+            className="group relative bg-white border border-slate-100 rounded-2xl p-6 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] hover:shadow-md hover:border-amber-200 transition-all cursor-pointer"
+          >
+            <div className="flex justify-between items-start mb-4">
+              <div className="p-3 rounded-xl bg-amber-50 text-amber-600">
+                <FileText className="h-6 w-6" />
+              </div>
+              <span className="text-[10px] font-bold text-slate-400 bg-slate-50 px-2 py-1 rounded">
+                PIUTANG USAHA
+              </span>
+            </div>
+            <div>
+              <p className="text-xs font-medium text-slate-500">Invoice Aktif</p>
+              <h4 className="text-2xl font-extrabold text-slate-900 mt-1 tabular-nums">
+                {unpaidInvoices.length} Invoice
+              </h4>
+              <p className="text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-100 px-2 py-0.5 rounded w-fit mt-2 tabular-nums">
+                Sisa Tagihan: {formatRupiah(totalReceivable)}
+              </p>
+            </div>
+            <div className="border-t border-slate-100 mt-4 pt-3 text-right">
+              <span className="text-xs font-bold text-sky-600 group-hover:text-sky-700 inline-flex items-center gap-1">
+                <span>Kelola Invoice</span>
+                <ArrowRight className="h-3 w-3" />
+              </span>
+            </div>
+          </Link>
+
+          {/* Card 4: Laba Bersih */}
+          <Link
+            href="/dashboard/finance"
+            className="group relative bg-white border border-slate-100 rounded-2xl p-6 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] hover:shadow-md hover:border-emerald-200 transition-all cursor-pointer"
+          >
+            <div className="flex justify-between items-start mb-4">
+              <div className="p-3 rounded-xl bg-emerald-50 text-emerald-600">
+                <Coins className="h-6 w-6" />
+              </div>
+              <span className="text-[10px] font-bold text-slate-400 bg-slate-50 px-2 py-1 rounded">
+                PEMBUKUAN
+              </span>
+            </div>
+            <div>
+              <p className="text-xs font-medium text-slate-500">Laba Bersih</p>
+              <h4 className="text-2xl font-extrabold text-slate-900 mt-1 tabular-nums">
+                {formatRupiah(netProfit)}
+              </h4>
+              <p className="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded w-fit mt-2 tabular-nums">
+                Masuk: {formatRupiah(totalIncome)}
+              </p>
+            </div>
+            <div className="border-t border-slate-100 mt-4 pt-3 text-right">
+              <span className="text-xs font-bold text-sky-600 group-hover:text-sky-700 inline-flex items-center gap-1">
+                <span>Buka Arus Kas</span>
+                <ArrowRight className="h-3 w-3" />
+              </span>
+            </div>
+          </Link>
+        </div>
+      </div>
+
+      {/* 3. Two-Column Operational Split */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+            <div>
+              <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider">
+                Invoice Terbaru (Auto-Generated)
+              </h3>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Terbit otomatis saat customer checkout dari katalog.
+              </p>
+            </div>
+            <Link href="/dashboard/orders" className="text-xs font-bold text-sky-600 hover:underline">
               Lihat Semua
-              <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
 
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden divide-y divide-slate-100">
+          <div className="divide-y divide-slate-100">
             {scopedInvoices.slice(0, 5).map((inv) => {
               const order = orders.find((o) => o.id === inv.order_id);
               const vendor = convections.find((c) => c.id === inv.convection_id);
               return (
                 <div
                   key={inv.id}
-                  className="px-5 py-4 flex items-center justify-between gap-3 hover:bg-slate-50/80 transition-colors"
+                  className="px-6 py-4 flex items-center justify-between gap-3 hover:bg-slate-50/70 transition-colors"
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="font-display font-black text-sm text-slate-900">
+                      <span className="font-bold text-sm text-slate-900">
                         {inv.invoice_number}
                       </span>
                       <span
-                        className={`px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider border ${
+                        className={`px-2 py-0.5 rounded-md text-[10px] font-bold uppercase border ${
                           inv.payment_status === "PAID"
                             ? "bg-emerald-100 text-emerald-700 border-emerald-200"
                             : inv.payment_status === "WAITING_VERIFICATION"
-                            ? "bg-blue-100 text-blue-700 border-blue-200"
+                            ? "bg-sky-100 text-sky-700 border-sky-200"
                             : "bg-amber-100 text-amber-700 border-amber-200"
                         }`}
                       >
                         {inv.payment_status}
                       </span>
                     </div>
-                    <p className="text-xs font-semibold text-slate-500 mt-1 truncate flex items-center gap-1.5">
+                    <p className="text-xs text-slate-500 mt-1 truncate flex items-center gap-1.5">
                       <span>{order?.customer_name || "Customer"}</span>
                       <span>•</span>
                       <span>{vendor?.shop_name}</span>
@@ -199,54 +297,44 @@ export default function DashboardOverviewPage() {
                     </p>
                   </div>
 
-                  <span className="font-display font-black text-sm text-slate-900 tabular-nums shrink-0">
+                  <span className="font-extrabold text-sm text-slate-900 tabular-nums shrink-0">
                     {formatRupiah(inv.total_amount)}
                   </span>
                 </div>
               );
             })}
-
-            {scopedInvoices.length === 0 && (
-              <div className="p-8 text-center text-sm font-semibold text-slate-500 flex flex-col items-center gap-2">
-                <Package className="w-6 h-6 text-slate-300" />
-                Belum ada invoice untuk toko ini.
-              </div>
-            )}
           </div>
         </div>
 
-        <div className="lg:col-span-5 space-y-3">
-          <div className="flex items-center justify-between">
-            <SectionHeader
-              icon={Wallet}
-              title="Arus Kas Terakhir"
-              accentClass="bg-emerald-100 text-emerald-700"
-            />
-            <Link
-              href="/dashboard/finance"
-              className="inline-flex items-center gap-1 text-xs font-extrabold text-[#1A1A1A] hover:text-emerald-700 transition-colors"
-            >
-              Buka Pembukuan
-              <ArrowRight className="w-3.5 h-3.5" />
+        <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+            <div>
+              <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider">
+                Mutasi Pembukuan
+              </h3>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Pemasukan invoice &amp; pengeluaran operasional.
+              </p>
+            </div>
+            <Link href="/dashboard/finance" className="text-xs font-bold text-sky-600 hover:underline">
+              Kelola Kas
             </Link>
           </div>
 
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden divide-y divide-slate-100">
+          <div className="divide-y divide-slate-100">
             {scopedFinance.slice(0, 5).map((rec) => (
               <div
                 key={rec.id}
-                className="px-5 py-4 flex items-center justify-between gap-3 hover:bg-slate-50/80 transition-colors"
+                className="px-6 py-4 flex items-center justify-between gap-3 hover:bg-slate-50/70 transition-colors"
               >
                 <div className="min-w-0">
-                  <p className="text-xs font-black uppercase tracking-wider text-slate-800 truncate">
+                  <p className="text-xs font-bold uppercase tracking-wider text-slate-800 truncate">
                     {rec.category}
                   </p>
-                  <p className="text-xs font-medium text-slate-500 truncate mt-0.5">
-                    {rec.description}
-                  </p>
+                  <p className="text-xs text-slate-500 truncate mt-0.5">{rec.description}</p>
                 </div>
                 <span
-                  className={`font-display font-black text-sm tabular-nums shrink-0 ${
+                  className={`font-extrabold text-sm tabular-nums shrink-0 ${
                     rec.type === "INCOME" ? "text-emerald-600" : "text-rose-500"
                   }`}
                 >
