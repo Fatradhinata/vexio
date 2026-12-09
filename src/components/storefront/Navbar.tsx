@@ -2,13 +2,13 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { Menu, X, LayoutDashboard, ShoppingBag } from "lucide-react";
+import { Menu, X, LayoutDashboard, ShoppingBag, LogIn } from "lucide-react";
 import { useVexio } from "@/lib/vexio-store";
 
 export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const { invoices } = useVexio();
+  const { invoices, authUser } = useVexio();
 
   const unpaidCount = invoices.filter((i) => i.payment_status === "UNPAID").length;
 
@@ -21,8 +21,8 @@ export default function Navbar() {
   const navLinks = [
     { name: "Home", href: "/" },
     { name: "Katalog", href: "#catalog" },
-    { name: "Konveksi", href: "#vendors" },
-    { name: "Dashboard", href: "/dashboard" },
+    { name: "Kategori", href: "#categories" },
+    { name: "Dashboard", href: authUser ? "/dashboard" : "/login" },
   ];
 
   return (
@@ -83,16 +83,26 @@ export default function Navbar() {
             </div>
 
             <div className="flex items-center gap-3">
-              <Link
-                href="/dashboard"
-                className="hidden sm:inline-flex items-center gap-2 bg-terra-black text-white px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-widest hover:bg-white hover:text-terra-black border border-terra-black transition-all shadow-[0_4px_15px_rgb(0,0,0,0.1)] hover:-translate-y-0.5"
-              >
-                <LayoutDashboard size={14} />
-                Admin Panel
-              </Link>
+              {authUser ? (
+                <Link
+                  href="/dashboard"
+                  className="hidden sm:inline-flex items-center gap-2 bg-terra-black text-white px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-widest hover:bg-white hover:text-terra-black border border-terra-black transition-all shadow-[0_4px_15px_rgb(0,0,0,0.1)] hover:-translate-y-0.5"
+                >
+                  <LayoutDashboard size={14} />
+                  {authUser.name.split(" ")[0]}
+                </Link>
+              ) : (
+                <Link
+                  href="/login"
+                  className="hidden sm:inline-flex items-center gap-2 bg-terra-black text-white px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-widest hover:bg-white hover:text-terra-black border border-terra-black transition-all shadow-[0_4px_15px_rgb(0,0,0,0.1)] hover:-translate-y-0.5"
+                >
+                  <LogIn size={14} />
+                  Masuk
+                </Link>
+              )}
 
               <Link
-                href="/dashboard/orders"
+                href={authUser ? "/dashboard/orders" : "/login"}
                 className="relative p-2 text-terra-black/80 hover:text-terra-black transition-colors"
                 aria-label="Lihat invoice dan pesanan"
               >
@@ -139,11 +149,11 @@ export default function Navbar() {
               </div>
             </div>
             <Link
-              href="/dashboard"
+              href={authUser ? "/dashboard" : "/login"}
               onClick={() => setIsMobileMenuOpen(false)}
               className="w-full text-center bg-terra-black text-white py-3.5 rounded-full text-xs font-bold uppercase tracking-widest"
             >
-              Masuk Dashboard
+              {authUser ? "Masuk Dashboard" : "Masuk / Daftar"}
             </Link>
           </div>
         </div>
