@@ -181,7 +181,7 @@ export default function FinanceBookkeepingPage() {
                     )}
                   </td>
                   <td
-                    className={`py-3.5 px-5 text-right font-display font-black tabular-nums whitespace-nowrap ${
+                    className={`py-3.5 px-5 text-right font-black tabular-nums whitespace-nowrap ${
                       rec.type === "INCOME" ? "text-emerald-600" : "text-rose-500"
                     }`}
                   >
@@ -198,7 +198,7 @@ export default function FinanceBookkeepingPage() {
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl border border-slate-200 w-full max-w-md overflow-hidden shadow-2xl">
             <div className="bg-gradient-to-r from-[#1A1A1A] to-slate-900 px-6 py-4 flex items-center justify-between text-white">
-              <h3 className="font-display font-black text-base uppercase">
+              <h3 className="font-black text-base uppercase">
                 Catat Pembukuan
               </h3>
               <button
