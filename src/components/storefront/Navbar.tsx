@@ -21,7 +21,7 @@ export default function Navbar() {
   const navLinks = [
     { name: "Home", href: "/" },
     { name: "Katalog", href: "/katalog" },
-    { name: "Galeri", href: "/#gallery" },
+    { name: "Lacak", href: "/track-order" },
     { name: "Kategori", href: "/#categories" },
   ];
 
