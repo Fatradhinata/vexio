@@ -15,10 +15,10 @@ Dokumen ini berisi daftar pekerjaan bertahap untuk menyelaraskan aplikasi **Vexi
 - [x] Ganti role switcher dummy di header `DashboardShell` dengan profil user yang sedang login dan tombol Logout.
 
 ## Fase 2: Pemisahan Role & Pengalaman Customer
-- [ ] Filter data `orders`, `invoices`, dan `products` di `/api/bootstrap` berdasarkan user yang login.
-- [ ] Pisahkan tampilan `/dashboard` untuk `CUSTOMER` agar hanya menampilkan ringkasan pesanan & tagihan invoice miliknya (bukan laba bersih toko).
-- [ ] Batasi akses menu sidebar dan halaman `/dashboard/catalog`, `/dashboard/finance`, dan `/dashboard/admin` sesuai fixed role (`CUSTOMER`, `VENDOR`, `SUPER_ADMIN`).
-- [ ] Hubungkan form checkout di `CatalogSection` agar otomatis memakai `customer_id` dan `customer_name` dari user yang sedang login (arahkan ke `/login` jika belum login).
+- [x] Filter data `orders`, `invoices`, dan `products` di `/api/bootstrap` berdasarkan user yang login.
+- [x] Pisahkan tampilan `/dashboard` untuk `CUSTOMER` agar hanya menampilkan ringkasan pesanan & tagihan invoice miliknya (bukan laba bersih toko).
+- [x] Batasi akses menu sidebar dan halaman `/dashboard/catalog`, `/dashboard/finance`, dan `/dashboard/admin` sesuai fixed role (`CUSTOMER`, `VENDOR`, `SUPER_ADMIN`).
+- [x] Hubungkan form checkout di `CatalogSection` agar otomatis memakai `customer_id` dan `customer_name` dari user yang sedang login (arahkan ke `/login` jika belum login).
 
 ## Fase 3: Kelengkapan Fitur Vendor & Super Admin
 - [ ] Tambah fitur **Edit Produk** pada `/dashboard/catalog` beserta endpoint `PUT` / `PATCH` di `/api/products`.
