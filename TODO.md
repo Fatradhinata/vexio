@@ -5,14 +5,14 @@ Dokumen ini berisi daftar pekerjaan bertahap untuk menyelaraskan aplikasi **Vexi
 ---
 
 ## Fase 1: Autentikasi & Manajemen Sesi (Login & Register)
-- [ ] Buat endpoint `/api/auth/login` (cek `email` dan `password` ke tabel `users` + simpan session cookie sederhana).
-- [ ] Buat endpoint `/api/auth/register` untuk:
+- [x] Buat endpoint `/api/auth/login` (cek `email` dan `password` ke tabel `users` + simpan session cookie sederhana).
+- [x] Buat endpoint `/api/auth/register` untuk:
   - Role `CUSTOMER` (insert ke tabel `users`).
   - Role `VENDOR` (insert ke tabel `users` lalu otomatis insert profil toko ke tabel `convections`).
-- [ ] Buat endpoint `/api/auth/logout` dan `/api/auth/me`.
-- [ ] Buat halaman `/login` (form email & password + tombol Quick Demo Login untuk Customer, Vendor, dan Super Admin saat presentasi).
-- [ ] Buat halaman `/register` (pilihan daftar sebagai Customer atau Vendor konveksi).
-- [ ] Ganti role switcher dummy di header `DashboardShell` dengan profil user yang sedang login dan tombol Logout.
+- [x] Buat endpoint `/api/auth/logout` dan `/api/auth/me`.
+- [x] Buat halaman `/login` (form email & password + tombol Quick Demo Login untuk Customer, Vendor, dan Super Admin saat presentasi).
+- [x] Buat halaman `/register` (pilihan daftar sebagai Customer atau Vendor konveksi).
+- [x] Ganti role switcher dummy di header `DashboardShell` dengan profil user yang sedang login dan tombol Logout.
 
 ## Fase 2: Pemisahan Role & Pengalaman Customer
 - [ ] Filter data `orders`, `invoices`, dan `products` di `/api/bootstrap` berdasarkan user yang login.
