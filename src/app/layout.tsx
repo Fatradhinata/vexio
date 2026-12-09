@@ -5,11 +5,13 @@ import "./globals.css";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
+  display: "swap",
   variable: "--font-plus-jakarta-sans",
 });
 
 const unbounded = Unbounded({
   subsets: ["latin"],
+  display: "swap",
   variable: "--font-unbounded",
 });
 
@@ -25,10 +27,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="id" className="scroll-smooth">
-      <body
-        className={`${plusJakartaSans.variable} ${unbounded.variable} font-sans antialiased bg-white text-terra-black selection:bg-terra-blue selection:text-terra-black`}
-      >
+    <html
+      lang="id"
+      className={`scroll-smooth ${plusJakartaSans.variable} ${unbounded.variable}`}
+    >
+      <body className="font-sans antialiased bg-white text-terra-black selection:bg-terra-blue selection:text-terra-black">
         <VexioProvider>{children}</VexioProvider>
       </body>
     </html>
