@@ -27,31 +27,31 @@ const variantStyles: Record<
   }
 > = {
   terra: {
-    bgGradient: "from-[#1A1A1A] via-sky-950 to-slate-950",
-    blob1: "bg-[#BDE0FF]/15",
-    blob2: "bg-[#57B0FF]/10",
-    iconBox: "bg-[#BDE0FF]/15 border-[#BDE0FF]/30",
-    iconColor: "text-[#BDE0FF]",
-    badge: "bg-[#BDE0FF]/20 border-[#BDE0FF]/35 text-[#BDE0FF]",
+    bgGradient: "from-slate-900 via-sky-950 to-slate-950",
+    blob1: "bg-sky-500/15",
+    blob2: "bg-sky-400/10",
+    iconBox: "bg-sky-500/20 border-sky-500/30",
+    iconColor: "text-sky-400",
+    badge: "bg-sky-500/20 border-sky-500/30 text-sky-300",
   },
   emerald: {
-    bgGradient: "from-[#1A1A1A] via-emerald-950 to-slate-950",
+    bgGradient: "from-slate-900 via-emerald-950 to-slate-950",
     blob1: "bg-emerald-500/15",
-    blob2: "bg-[#BDE0FF]/10",
+    blob2: "bg-sky-500/10",
     iconBox: "bg-emerald-500/20 border-emerald-500/30",
     iconColor: "text-emerald-400",
     badge: "bg-emerald-500/20 border-emerald-500/30 text-emerald-300",
   },
   blue: {
-    bgGradient: "from-[#1A1A1A] via-sky-950 to-slate-900",
-    blob1: "bg-[#57B0FF]/15",
-    blob2: "bg-[#BDE0FF]/10",
-    iconBox: "bg-[#57B0FF]/20 border-[#57B0FF]/30",
-    iconColor: "text-[#BDE0FF]",
-    badge: "bg-[#57B0FF]/20 border-[#57B0FF]/30 text-[#BDE0FF]",
+    bgGradient: "from-slate-900 via-blue-950 to-slate-950",
+    blob1: "bg-blue-500/15",
+    blob2: "bg-sky-500/10",
+    iconBox: "bg-blue-500/20 border-blue-500/30",
+    iconColor: "text-blue-400",
+    badge: "bg-blue-500/20 border-blue-500/30 text-blue-300",
   },
   amber: {
-    bgGradient: "from-[#1A1A1A] via-amber-950 to-slate-950",
+    bgGradient: "from-slate-900 via-amber-950 to-slate-950",
     blob1: "bg-amber-500/15",
     blob2: "bg-amber-500/10",
     iconBox: "bg-amber-500/20 border-amber-500/30",
@@ -89,12 +89,12 @@ export function PageHeaderBanner({
           </div>
           <div>
             <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="font-display text-xl sm:text-2xl font-black tracking-tight text-white">
+              <h1 className="text-2xl font-black tracking-tight text-white">
                 {title}
               </h1>
               {badgeText && (
                 <span
-                  className={`text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-md border ${styles.badge}`}
+                  className={`text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md border ${styles.badge}`}
                 >
                   {badgeText}
                 </span>
