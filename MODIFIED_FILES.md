@@ -54,3 +54,15 @@
 - `src/components/storefront/CatalogSection.tsx` - Tambah listener event `vexio:filter-catalog` untuk memfilter produk dari `ArenaSection`.
 - `src/components/storefront/FooterSection.tsx` - Tambah state & pesan konfirmasi saat form newsletter disubmit.
 - `TODO.md` - Tandai seluruh item Fase 4 selesai.
+
+---
+
+# Modified Files (Auth UI: WebGL SilkBackground & Financial Abstract Blur)
+
+## File Baru
+- `src/components/SilkBackground.tsx` - Canvas WebGL shader gelombang sutra (`login` dan `register` variants).
+- `src/components/FinancialAbstractBackdrop.tsx` - Layer elemen abstrak keuangan (grafik arus kas, kartu invoice `PAID`, laba bersih, mutasi kas) dengan efek blur di belakang form.
+
+## File Diubah
+- `src/app/login/page.tsx` - Form login di tengah dengan `SilkBackground`, `FinancialAbstractBackdrop`, dan kartu frosted glass.
+- `src/app/register/page.tsx` - Form register di tengah dengan `SilkBackground`, `FinancialAbstractBackdrop`, dan kartu frosted glass.
