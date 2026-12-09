@@ -1,11 +1,15 @@
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase-admin";
-
-const DEFAULT_CUSTOMER_ID = "11111111-1111-1111-1111-111111111101";
+import { getServerSession } from "@/lib/session";
 
 export async function POST(req: Request) {
   if (!supabaseAdmin) {
     return NextResponse.json({ error: "Supabase not configured" }, { status: 503 });
+  }
+
+  const session = await getServerSession();
+  if (!session) {
+    return NextResponse.json({ error: "Silakan login terlebih dahulu untuk memesan" }, { status: 401 });
   }
 
   const body = await req.json();
@@ -13,7 +17,6 @@ export async function POST(req: Request) {
   const quantity = Number(body.quantity);
   const sizeDetail = String(body.sizeDetail || "");
   const notes = String(body.notes || "");
-  const customerName = String(body.customerName || "Andi Pratama").trim();
 
   const { data: product, error: prodErr } = await supabaseAdmin
     .from("products")
@@ -25,35 +28,6 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Product not found" }, { status: 404 });
   }
 
-  // Ensure a customer user exists for the order
-  let customerId = DEFAULT_CUSTOMER_ID;
-  const { data: existingCustomer } = await supabaseAdmin
-    .from("users")
-    .select("id")
-    .eq("name", customerName)
-    .eq("role", "CUSTOMER")
-    .maybeSingle();
-
-  if (existingCustomer?.id) {
-    customerId = existingCustomer.id;
-  } else if (customerName && customerName !== "Andi Pratama") {
-    const slugEmail = `${customerName.toLowerCase().replace(/[^a-z0-9]/g, "")}.${Date.now()}@customer.vexio.id`;
-    const { data: createdUser } = await supabaseAdmin
-      .from("users")
-      .insert({
-        name: customerName,
-        email: slugEmail,
-        password_hash: "hashed_demo_123",
-        phone: "081200000000",
-        role: "CUSTOMER",
-      })
-      .select("id")
-      .single();
-    if (createdUser?.id) {
-      customerId = createdUser.id;
-    }
-  }
-
   const totalAmount = product.price * quantity;
   const suffix = String(Date.now()).slice(-4);
   const orderCode = `ORD-202611-${suffix}`;
@@ -63,7 +37,7 @@ export async function POST(req: Request) {
     .from("orders")
     .insert({
       order_code: orderCode,
-      customer_id: customerId,
+      customer_id: session.userId,
       convection_id: product.convection_id,
       total_amount: totalAmount,
       notes,
@@ -113,7 +87,7 @@ export async function POST(req: Request) {
 
   return NextResponse.json(
     {
-      order: { ...order, customer_name: customerName },
+      order: { ...order, customer_name: session.name },
       orderItem: { ...orderItem, product_name: product.name },
       invoice,
     },
