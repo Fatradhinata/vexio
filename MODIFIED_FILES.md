@@ -14,3 +14,16 @@
 - `src/components/dashboard/DashboardShell.tsx` - Hapus role switcher dummy di header, tampilkan nama & role user yang login, tombol Keluar, serta guard jika belum login.
 - `src/components/storefront/Navbar.tsx` - Tampilkan tombol `Masuk` (`/login`) saat belum login atau nama user + link `/dashboard` saat sudah login.
 - `TODO.md` - Tandai seluruh item Fase 1 selesai.
+
+---
+
+# Modified Files (Fase 2: Pemisahan Role & Pengalaman Customer)
+
+## File Diubah
+- `src/app/api/bootstrap/route.ts` - Filter `orders`, `order_items`, `invoices`, dan `financial_records` berdasarkan `getServerSession()` (`CUSTOMER` hanya melihat miliknya, `VENDOR` hanya melihat tokonya).
+- `src/app/api/orders/route.ts` - `POST` order wajib memiliki session login (`401` jika belum login) dan memakai `session.userId` sebagai `customer_id`.
+- `src/lib/vexio-store.tsx` - Panggil `refreshBootstrap()` setelah `refreshAuth()` agar data langsung menyesuaikan akun yang login.
+- `src/components/dashboard/DashboardShell.tsx` - Terapkan guard rute berdasarkan role (`CUSTOMER` diblokir dari halaman catalog, finance, admin; `VENDOR` diblokir dari admin).
+- `src/app/dashboard/page.tsx` - Tampilkan view khusus `Ringkasan Pesanan Saya` untuk role `CUSTOMER` tanpa menampilkan laba bersih/kas toko.
+- `src/components/storefront/CatalogSection.tsx` - Modal checkout mengarahkan ke `/login` jika belum login dan mengisi nama pemesan dari `authUser.name`.
+- `TODO.md` - Tandai seluruh item Fase 2 selesai.
