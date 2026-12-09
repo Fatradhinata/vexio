@@ -145,14 +145,14 @@ export default function VendorCatalogPage() {
                   <p className="text-[10px] font-black uppercase tracking-widest text-[#57B0FF]">
                     {cat?.name} • {vendor?.city}
                   </p>
-                  <h3 className="font-display font-black text-base text-slate-900 mt-1">
+                  <h3 className="font-black text-base text-slate-900 mt-1">
                     {prod.name}
                   </h3>
                   <p className="text-xs font-medium text-slate-500 mt-2 line-clamp-2">
                     {prod.description}
                   </p>
                   <div className="mt-4 flex items-baseline justify-between">
-                    <span className="font-display font-black text-base text-slate-900 tabular-nums">
+                    <span className="font-black text-base text-slate-900 tabular-nums">
                       {formatRupiah(prod.price)}
                     </span>
                     <span className="text-xs font-bold text-slate-400">
@@ -189,7 +189,7 @@ export default function VendorCatalogPage() {
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl border border-slate-200 w-full max-w-lg overflow-hidden shadow-2xl">
             <div className="bg-gradient-to-r from-[#1A1A1A] to-slate-900 px-6 py-4 flex items-center justify-between text-white">
-              <h3 className="font-display font-black text-base uppercase">
+              <h3 className="font-black text-base uppercase">
                 Tambah Produk Katalog
               </h3>
               <button
