@@ -105,8 +105,9 @@ export default function DashboardShell({ children }: { children: React.ReactNode
   }
 
   const visibleNav = NAV_ITEMS.filter((item) => item.roles.includes(currentRole));
-  const activeVendor = convections.find((c) => c.id === activeConvectionId);
   const currentNav = NAV_ITEMS.find((item) => item.href === pathname);
+  const isRouteAllowed = currentNav ? currentNav.roles.includes(currentRole) : true;
+  const activeVendor = convections.find((c) => c.id === activeConvectionId);
   const pageTitle = currentNav ? currentNav.label : "Beranda";
 
   const brandText =
@@ -344,7 +345,24 @@ export default function DashboardShell({ children }: { children: React.ReactNode
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto">{children}</main>
+        <main className="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto">
+          {isRouteAllowed ? (
+            children
+          ) : (
+            <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center space-y-3 shadow-xs max-w-md mx-auto mt-10">
+              <h2 className="text-lg font-bold text-slate-900">Akses Dibatasi</h2>
+              <p className="text-sm text-slate-500">
+                Halaman ini tidak tersedia untuk role <b className="text-slate-800">{currentRole}</b>.
+              </p>
+              <Link
+                href="/dashboard"
+                className="inline-block rounded-xl bg-sky-600 px-5 py-2.5 text-xs font-bold text-white hover:bg-sky-700 transition-colors"
+              >
+                Kembali ke Beranda
+              </Link>
+            </div>
+          )}
+        </main>
       </div>
     </div>
   );
