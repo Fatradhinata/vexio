@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase-admin";
+import { getServerSession } from "@/lib/session";
 
 export async function GET() {
   if (!supabaseAdmin) {
@@ -7,6 +8,31 @@ export async function GET() {
   }
 
   try {
+    const session = await getServerSession();
+
+    const ordersQuery = supabaseAdmin
+      .from("orders")
+      .select("*, users:customer_id(name)")
+      .order("created_at", { ascending: false });
+
+    const invoicesQuery = supabaseAdmin
+      .from("invoices")
+      .select("*")
+      .order("issued_at", { ascending: false });
+
+    const financeQuery = supabaseAdmin
+      .from("financial_records")
+      .select("*")
+      .order("record_date", { ascending: false });
+
+    if (session?.role === "CUSTOMER") {
+      ordersQuery.eq("customer_id", session.userId);
+    } else if (session?.role === "VENDOR" && session.convectionId) {
+      ordersQuery.eq("convection_id", session.convectionId);
+      invoicesQuery.eq("convection_id", session.convectionId);
+      financeQuery.eq("convection_id", session.convectionId);
+    }
+
     const [
       convectionsRes,
       categoriesRes,
@@ -19,16 +45,14 @@ export async function GET() {
       supabaseAdmin.from("convections").select("*").order("created_at", { ascending: true }),
       supabaseAdmin.from("categories").select("*").order("name", { ascending: true }),
       supabaseAdmin.from("products").select("*").order("created_at", { ascending: false }),
-      supabaseAdmin
-        .from("orders")
-        .select("*, users:customer_id(name)")
-        .order("created_at", { ascending: false }),
-      supabaseAdmin.from("order_items").select("*, products:product_id(name)"),
-      supabaseAdmin.from("invoices").select("*").order("issued_at", { ascending: false }),
-      supabaseAdmin
-        .from("financial_records")
-        .select("*")
-        .order("record_date", { ascending: false }),
+      session ? ordersQuery : Promise.resolve({ data: [], error: null }),
+      session
+        ? supabaseAdmin.from("order_items").select("*, products:product_id(name)")
+        : Promise.resolve({ data: [], error: null }),
+      session ? invoicesQuery : Promise.resolve({ data: [], error: null }),
+      session && session.role !== "CUSTOMER"
+        ? financeQuery
+        : Promise.resolve({ data: [], error: null }),
     ]);
 
     const firstError =
@@ -55,13 +79,26 @@ export async function GET() {
       };
     });
 
-    const orderItems = (orderItemsRes.data || []).map((row: Record<string, unknown>) => {
-      const prodObj = row.products as { name?: string } | null;
-      return {
-        ...row,
-        product_name: prodObj?.name || "Produk Konveksi",
-      };
-    });
+    const allowedOrderIds = new Set(orders.map((o: Record<string, unknown>) => String(o.id)));
+
+    const filteredInvoices =
+      session?.role === "CUSTOMER"
+        ? (invoicesRes.data || []).filter((inv: Record<string, unknown>) =>
+            allowedOrderIds.has(String(inv.order_id))
+          )
+        : invoicesRes.data || [];
+
+    const orderItems = (orderItemsRes.data || [])
+      .filter((row: Record<string, unknown>) =>
+        session?.role === "CUSTOMER" ? allowedOrderIds.has(String(row.order_id)) : true
+      )
+      .map((row: Record<string, unknown>) => {
+        const prodObj = row.products as { name?: string } | null;
+        return {
+          ...row,
+          product_name: prodObj?.name || "Produk Konveksi",
+        };
+      });
 
     return NextResponse.json({
       configured: true,
@@ -72,7 +109,7 @@ export async function GET() {
         products: productsRes.data || [],
         orders,
         orderItems,
-        invoices: invoicesRes.data || [],
+        invoices: filteredInvoices,
         financialRecords: financeRes.data || [],
       },
     });
