@@ -5,7 +5,6 @@ import Link from "next/link";
 import {
   Search,
   MapPin,
-  ShieldCheck,
   Store,
   ShoppingBag,
   MessageCircle,
@@ -30,7 +29,6 @@ export default function KatalogMarketplacePage() {
   const [selectedProvince, setSelectedProvince] = useState("ALL");
   const [selectedCity, setSelectedCity] = useState("ALL");
   const [selectedVendor, setSelectedVendor] = useState("ALL");
-  const [verifiedOnly, setVerifiedOnly] = useState(false);
   const [sortBy, setSortBy] = useState<SortMode>("NEWEST");
 
   const [checkoutProduct, setCheckoutProduct] = useState<Product | null>(null);
@@ -62,7 +60,6 @@ export default function KatalogMarketplacePage() {
       const vendor = convections.find((c) => c.id === prod.convection_id);
       if (!vendor) return false;
 
-      if (verifiedOnly && !vendor.is_verified) return false;
       if (selectedCategory !== "ALL" && prod.category_id !== selectedCategory) return false;
       if (selectedProvince !== "ALL" && vendor.province !== selectedProvince) return false;
       if (selectedCity !== "ALL" && vendor.city !== selectedCity) return false;
@@ -89,7 +86,6 @@ export default function KatalogMarketplacePage() {
   }, [
     products,
     convections,
-    verifiedOnly,
     selectedCategory,
     selectedProvince,
     selectedCity,
@@ -134,7 +130,6 @@ export default function KatalogMarketplacePage() {
     setSelectedProvince("ALL");
     setSelectedCity("ALL");
     setSelectedVendor("ALL");
-    setVerifiedOnly(false);
     setSortBy("NEWEST");
   };
 
@@ -190,7 +185,7 @@ export default function KatalogMarketplacePage() {
           </div>
 
           {/* Vendor Strip Se-Indonesia */}
-          <div className="flex gap-2.5 overflow-x-auto pb-1">
+          <div className="flex gap-2.5 overflow-x-auto pb-1 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
             <button
               type="button"
               onClick={() => setSelectedVendor("ALL")}
@@ -216,7 +211,6 @@ export default function KatalogMarketplacePage() {
               >
                 <span>{c.shop_name}</span>
                 <span className="opacity-65">({c.city})</span>
-                {c.is_verified && <ShieldCheck size={12} className="text-emerald-600" />}
               </button>
             ))}
           </div>
@@ -317,19 +311,6 @@ export default function KatalogMarketplacePage() {
                   ))}
                 </div>
               </div>
-
-              {/* Verified Toggle */}
-              <label className="flex items-center gap-2.5 pt-2 border-t border-gray-100 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={verifiedOnly}
-                  onChange={(e) => setVerifiedOnly(e.target.checked)}
-                  className="h-4 w-4 rounded border-gray-300 accent-terra-black cursor-pointer"
-                />
-                <span className="text-xs font-bold text-terra-black">
-                  Hanya Vendor Terverifikasi
-                </span>
-              </label>
             </div>
           </aside>
 
@@ -380,17 +361,11 @@ export default function KatalogMarketplacePage() {
                           </span>
                         )}
                         {vendor && (
-                          <div className="absolute bottom-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2">
+                          <div className="absolute bottom-3.5 left-3.5 right-3.5 flex items-center gap-2">
                             <span className="inline-flex items-center gap-1 bg-terra-black/85 backdrop-blur-md text-white px-3 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wider truncate">
                               <MapPin size={11} className="text-terra-blue shrink-0" />
                               {vendor.city}, {vendor.province}
                             </span>
-                            {vendor.is_verified && (
-                              <span className="inline-flex items-center gap-1 bg-white/90 text-emerald-700 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase shrink-0">
-                                <ShieldCheck size={11} />
-                                Verified
-                              </span>
-                            )}
                           </div>
                         )}
                       </div>
