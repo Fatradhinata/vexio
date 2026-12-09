@@ -1,10 +1,19 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { Check } from "lucide-react";
 
 export default function FooterSection() {
+  const [email, setEmail] = useState("");
+  const [subscribed, setSubscribed] = useState(false);
+
+  const handleSubscribe = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email.trim()) return;
+    setSubscribed(true);
+    setEmail("");
+  };
   return (
     <footer
       id="contact"
@@ -89,23 +98,32 @@ export default function FooterSection() {
             </ul>
           </div>
 
-          <form
-            className="relative flex w-full lg:w-[450px]"
-            onSubmit={(e) => e.preventDefault()}
-          >
-            <input
-              type="email"
-              placeholder="Masukkan email konveksi kamu"
-              className="w-full bg-white/5 border border-white/20 text-white placeholder-gray-500 text-sm pl-6 pr-[120px] py-4 rounded-full focus:outline-none focus:border-sky-300 focus:bg-white/10 transition-colors"
-              required
-            />
-            <button
-              type="submit"
-              className="absolute right-1 top-1 bottom-1 bg-terra-blue text-terra-black px-5 md:px-6 rounded-full font-bold uppercase text-[10px] md:text-xs tracking-widest hover:bg-white transition-colors shadow-lg cursor-pointer"
-            >
-              Daftar
-            </button>
-          </form>
+          <div className="w-full lg:w-[450px]">
+            <form className="relative flex w-full" onSubmit={handleSubscribe}>
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  if (subscribed) setSubscribed(false);
+                }}
+                placeholder="Masukkan email konveksi kamu"
+                className="w-full bg-white/5 border border-white/20 text-white placeholder-gray-500 text-sm pl-6 pr-[120px] py-4 rounded-full focus:outline-none focus:border-sky-300 focus:bg-white/10 transition-colors"
+                required
+              />
+              <button
+                type="submit"
+                className="absolute right-1 top-1 bottom-1 bg-terra-blue text-terra-black px-5 md:px-6 rounded-full font-bold uppercase text-[10px] md:text-xs tracking-widest hover:bg-white transition-colors shadow-lg cursor-pointer"
+              >
+                Daftar
+              </button>
+            </form>
+            {subscribed && (
+              <p className="text-xs font-semibold text-sky-300 mt-2.5 pl-4">
+                Terima kasih! Email Anda tercatat untuk update jaringan Vexio.
+              </p>
+            )}
+          </div>
         </div>
 
         <div className="flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-gray-500 font-sans">
