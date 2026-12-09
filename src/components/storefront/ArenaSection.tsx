@@ -65,13 +65,29 @@ export default function ArenaSection() {
         }
       }
     }, 3000);
-    return () => clearInterval(interval);
+    const handleCategoryClick = (title: string) => {
+    window.dispatchEvent(new CustomEvent("vexio:filter-catalog", { detail: { query: title } }));
+    const el = document.getElementById("catalog");
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth" });
+    }
+  };
+
+  return () => clearInterval(interval);
   }, []);
 
   const handleScroll = () => {
     if (carouselRef.current) {
       const index = Math.round(carouselRef.current.scrollLeft / 256);
       setActiveIndex(index % 15);
+    }
+  };
+
+  const handleCategoryClick = (title: string) => {
+    window.dispatchEvent(new CustomEvent("vexio:filter-catalog", { detail: { query: title } }));
+    const el = document.getElementById("catalog");
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth" });
     }
   };
 
@@ -156,9 +172,26 @@ export default function ArenaSection() {
           >
             {CATEGORIES.map((cat, index) => {
               const IconComponent = cat.icon;
-              return (
+              const handleCategoryClick = (title: string) => {
+    window.dispatchEvent(new CustomEvent("vexio:filter-catalog", { detail: { query: title } }));
+    const el = document.getElementById("catalog");
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth" });
+    }
+  };
+
+  return (
                 <div
                   key={`${cat.id}-${index}`}
+                  onClick={() => handleCategoryClick(cat.title)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      handleCategoryClick(cat.title);
+                    }
+                  }}
                   className="relative flex-none w-[200px] md:w-[240px] aspect-[3/4] snap-center group rounded-[1.5rem] overflow-hidden cursor-pointer shadow-lg transition-all duration-500 hover:-translate-y-2"
                 >
                   <img
