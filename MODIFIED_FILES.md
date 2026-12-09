@@ -66,3 +66,17 @@
 ## File Diubah
 - `src/app/login/page.tsx` - Form login di tengah dengan `SilkBackground`, `FinancialAbstractBackdrop`, dan kartu frosted glass.
 - `src/app/register/page.tsx` - Form register di tengah dengan `SilkBackground`, `FinancialAbstractBackdrop`, dan kartu frosted glass.
+
+---
+
+# Modified Files (Marketplace /katalog & Order via WhatsApp)
+
+## File Baru
+- `src/app/katalog/page.tsx` - Halaman marketplace `/katalog` dengan strip konveksi se-Indonesia, filter Provinsi, Kota, Kategori, Vendor, Terverifikasi, Sort, serta tombol `Pesan` (auto-invoice) dan `Via WA`.
+
+## File Diubah
+- `src/types/vexio.ts` - Tambah field opsional `phone` pada interface `Convection`.
+- `src/lib/format.ts` - Tambah helper `buildWhatsAppUrl()` untuk link `wa.me/62...`.
+- `src/app/api/bootstrap/route.ts` - Join `users:user_id(phone)` saat mengambil `convections`.
+- `src/components/storefront/Navbar.tsx` - Arahkan link `Katalog` ke `/katalog`.
+- `src/components/storefront/CatalogSection.tsx` - Tambah link ke `/katalog` dan tombol `Pesan via WhatsApp` di setiap kartu produk.
