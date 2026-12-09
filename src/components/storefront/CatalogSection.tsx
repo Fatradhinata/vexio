@@ -3,9 +3,9 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Search, MapPin, ShieldCheck, X, CheckCircle2, ArrowRight } from "lucide-react";
+import { Search, MapPin, ShieldCheck, X, CheckCircle2, ArrowRight, MessageCircle } from "lucide-react";
 import { useVexio } from "@/lib/vexio-store";
-import { formatRupiah } from "@/lib/format";
+import { buildWhatsAppUrl, formatRupiah } from "@/lib/format";
 import type { Invoice, Order, Product } from "@/types/vexio";
 
 const easeTransition = [0.22, 1, 0.36, 1] as const;
@@ -154,16 +154,17 @@ export default function CatalogSection() {
               >
                 Featured Catalog
               </motion.h2>
-              <motion.p
-                initial={{ opacity: 0, y: 25 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.7, delay: 0.1, ease: easeTransition }}
-                className="text-gray-500 text-sm md:text-base font-medium leading-relaxed font-sans"
-              >
+              <p className="text-gray-500 text-sm md:text-base font-medium leading-relaxed font-sans">
                 Katalog produk konveksi pilihan dari vendor terverifikasi di seluruh Indonesia.
-                Checkout langsung dari etalase untuk menerbitkan invoice otomatis.
-              </motion.p>
+                Checkout langsung atau pesan lewat WhatsApp.
+              </p>
+              <Link
+                href="/katalog"
+                className="inline-flex items-center gap-2 mt-4 text-xs font-black uppercase tracking-widest text-terra-black border-b-2 border-terra-black pb-1 hover:text-terra-blue-dark hover:border-terra-blue-dark transition-colors"
+              >
+                <span>Buka Marketplace Katalog (/katalog)</span>
+                <ArrowRight size={14} />
+              </Link>
             </div>
 
             <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
@@ -299,31 +300,48 @@ export default function CatalogSection() {
                         </p>
                       </div>
 
-                      <div className="mt-auto flex items-center justify-between">
+                      <div className="mt-auto flex items-center justify-between gap-2">
                         <span className="text-xl md:text-2xl font-black text-terra-black font-display">
                           {formatRupiah(prod.price)}
                         </span>
 
-                        <button
-                          type="button"
-                          onClick={() => openCheckout(prod)}
-                          className="bg-terra-black text-white w-10 h-10 md:w-12 md:h-12 rounded-full flex items-center justify-center hover:bg-terra-blue hover:text-terra-black transition-colors duration-300 shadow-lg shrink-0 cursor-pointer active:scale-95"
-                          aria-label={`Pesan ${prod.name}`}
-                        >
-                          <svg
-                            className="w-4 h-4 md:w-5 md:h-5"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
+                        <div className="flex items-center gap-2 shrink-0">
+                          <a
+                            href={buildWhatsAppUrl(
+                              vendor?.phone,
+                              `Halo ${vendor?.shop_name || "Admin"}, saya ingin memesan "${prod.name}" (${formatRupiah(prod.price)}/pcs, min. order ${prod.min_order} pcs) dari Vexio.`
+                            )}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="bg-emerald-600 text-white w-10 h-10 md:w-11 md:h-11 rounded-full flex items-center justify-center hover:bg-emerald-700 transition-colors duration-300 shadow-lg active:scale-95"
+                            aria-label={`Pesan ${prod.name} lewat WhatsApp`}
+                            title="Pesan via WhatsApp"
                           >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth="2"
-                              d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"
-                            />
-                          </svg>
-                        </button>
+                            <MessageCircle size={18} />
+                          </a>
+
+                          <button
+                            type="button"
+                            onClick={() => openCheckout(prod)}
+                            className="bg-terra-black text-white w-10 h-10 md:w-11 md:h-11 rounded-full flex items-center justify-center hover:bg-terra-blue hover:text-terra-black transition-colors duration-300 shadow-lg cursor-pointer active:scale-95"
+                            aria-label={`Pesan ${prod.name}`}
+                            title="Pesan Langsung (Auto-Invoice)"
+                          >
+                            <svg
+                              className="w-4 h-4 md:w-5 md:h-5"
+                              fill="none"
+                              stroke="currentColor"
+                              viewBox="0 0 24 24"
+                            >
+                              <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth="2"
+                                d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"
+                              />
+                            </svg>
+                          </button>
+                        </div>
                       </div>
                     </div>
                   </motion.div>
