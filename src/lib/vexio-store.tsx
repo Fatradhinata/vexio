@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
 import type {
   Category,
   Convection,
@@ -22,6 +22,14 @@ import {
   INITIAL_ORDERS,
   INITIAL_PRODUCTS,
 } from "./dummy-data";
+
+export interface AuthUser {
+  userId: string;
+  name: string;
+  email: string;
+  role: UserRole;
+  convectionId: string | null;
+}
 
 interface PlaceOrderInput {
   productId: string;
@@ -49,6 +57,8 @@ interface NewFinancialInput {
 }
 
 interface VexioState {
+  authUser: AuthUser | null;
+  authLoaded: boolean;
   currentRole: UserRole;
   activeConvectionId: string;
   dbConnected: boolean;
@@ -62,7 +72,9 @@ interface VexioState {
 }
 
 interface VexioContextValue extends VexioState {
-  setCurrentRole: (role: UserRole) => void;
+  refreshAuth: () => Promise<void>;
+  refreshBootstrap: () => Promise<void>;
+  logout: () => Promise<void>;
   setActiveConvectionId: (id: string) => void;
   placeOrder: (input: PlaceOrderInput) => Promise<{ order: Order; invoice: Invoice } | null>;
   uploadPaymentProof: (invoiceId: string) => Promise<void>;
@@ -73,14 +85,13 @@ interface VexioContextValue extends VexioState {
   deleteProduct: (productId: string) => Promise<void>;
   addFinancialRecord: (input: NewFinancialInput) => Promise<void>;
   toggleConvectionVerified: (convectionId: string) => Promise<void>;
-  resetDemoData: () => void;
 }
 
-const STORAGE_KEY = "vexio_app_state_v1";
-
 const DEFAULT_STATE: VexioState = {
-  currentRole: "VENDOR",
-  activeConvectionId: "conv-1",
+  authUser: null,
+  authLoaded: false,
+  currentRole: "CUSTOMER",
+  activeConvectionId: "22222222-2222-2222-2222-222222222201",
   dbConnected: false,
   convections: INITIAL_CONVECTIONS,
   categories: INITIAL_CATEGORIES,
@@ -95,70 +106,64 @@ const VexioContext = createContext<VexioContextValue | null>(null);
 
 export function VexioProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<VexioState>(DEFAULT_STATE);
-  const [hydrated, setHydrated] = useState(false);
 
-  useEffect(() => {
-    let cancelled = false;
-
-    async function loadInitial() {
-      try {
-        const res = await fetch("/api/bootstrap", { cache: "no-store" });
-        if (res.ok) {
-          const json = await res.json();
-          if (json.configured && json.tablesReady && json.data && !cancelled) {
-            const firstConvId = json.data.convections?.[0]?.id || "conv-1";
-            setState((prev) => ({
-              ...prev,
-              dbConnected: true,
-              activeConvectionId: firstConvId,
-              convections: json.data.convections,
-              categories: json.data.categories,
-              products: json.data.products,
-              orders: json.data.orders,
-              orderItems: json.data.orderItems,
-              invoices: json.data.invoices,
-              financialRecords: json.data.financialRecords,
-            }));
-            setHydrated(true);
-            return;
-          }
+  const refreshBootstrap = useCallback(async () => {
+    try {
+      const res = await fetch("/api/bootstrap", { cache: "no-store" });
+      if (res.ok) {
+        const json = await res.json();
+        if (json.configured && json.tablesReady && json.data) {
+          setState((prev) => ({
+            ...prev,
+            dbConnected: true,
+            convections: json.data.convections,
+            categories: json.data.categories,
+            products: json.data.products,
+            orders: json.data.orders,
+            orderItems: json.data.orderItems,
+            invoices: json.data.invoices,
+            financialRecords: json.data.financialRecords,
+          }));
         }
-      } catch {
-        // Fallback to localStorage below
       }
-
-      if (cancelled) return;
-      try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) {
-          const parsed = JSON.parse(saved) as VexioState;
-          if (parsed && Array.isArray(parsed.products) && Array.isArray(parsed.invoices)) {
-            setState({ ...parsed, dbConnected: false });
-          }
-        }
-      } catch {
-        // Ignore corrupted localStorage
-      }
-      setHydrated(true);
+    } catch {
+      // Keep fallback state if offline
     }
+  }, []);
 
-    loadInitial();
-    return () => {
-      cancelled = true;
-    };
+  const refreshAuth = useCallback(async () => {
+    try {
+      const res = await fetch("/api/auth/me", { cache: "no-store" });
+      if (res.ok) {
+        const json = await res.json();
+        const user: AuthUser | null = json.user ?? null;
+        setState((prev) => ({
+          ...prev,
+          authUser: user,
+          authLoaded: true,
+          currentRole: user ? user.role : "CUSTOMER",
+          activeConvectionId: user?.convectionId || prev.activeConvectionId,
+        }));
+        return;
+      }
+    } catch {
+      // Ignore network error
+    }
+    setState((prev) => ({ ...prev, authLoaded: true }));
   }, []);
 
   useEffect(() => {
-    if (!hydrated || state.dbConnected) return;
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch {
-      // Ignore storage quota errors
-    }
-  }, [state, hydrated]);
+    refreshBootstrap();
+    refreshAuth();
+  }, [refreshBootstrap, refreshAuth]);
 
-  const setCurrentRole = (role: UserRole) => {
-    setState((prev) => ({ ...prev, currentRole: role }));
+  const logout = async () => {
+    await fetch("/api/auth/logout", { method: "POST" });
+    setState((prev) => ({
+      ...prev,
+      authUser: null,
+      currentRole: "CUSTOMER",
+    }));
   };
 
   const setActiveConvectionId = (id: string) => {
@@ -167,79 +172,23 @@ export function VexioProvider({ children }: { children: React.ReactNode }) {
 
   const placeOrder = async (input: PlaceOrderInput) => {
     if (state.dbConnected) {
-      try {
-        const res = await fetch("/api/orders", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(input),
-        });
-        if (res.ok) {
-          const json = await res.json();
-          setState((prev) => ({
-            ...prev,
-            orders: [json.order, ...prev.orders],
-            orderItems: [json.orderItem, ...prev.orderItems],
-            invoices: [json.invoice, ...prev.invoices],
-          }));
-          return { order: json.order, invoice: json.invoice };
-        }
-      } catch {
-        // Fall through to local fallback if network error
+      const res = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(input),
+      });
+      if (res.ok) {
+        const json = await res.json();
+        setState((prev) => ({
+          ...prev,
+          orders: [json.order, ...prev.orders],
+          orderItems: [json.orderItem, ...prev.orderItems],
+          invoices: [json.invoice, ...prev.invoices],
+        }));
+        return { order: json.order, invoice: json.invoice };
       }
     }
-
-    const product = state.products.find((p) => p.id === input.productId);
-    if (!product) return null;
-
-    const now = new Date().toISOString();
-    const orderNum = String(state.orders.length + 1).padStart(3, "0");
-    const orderId = `ord-${Date.now()}`;
-    const invoiceId = `inv-${Date.now()}`;
-    const subtotal = product.price * input.quantity;
-
-    const newOrder: Order = {
-      id: orderId,
-      order_code: `ORD-202611-${orderNum}`,
-      customer_id: "u-cust-1",
-      customer_name: input.customerName.trim() || "Andi Pratama",
-      convection_id: product.convection_id,
-      total_amount: subtotal,
-      notes: input.notes.trim(),
-      status: "PENDING",
-      created_at: now,
-    };
-
-    const newItem: OrderItem = {
-      id: `oi-${Date.now()}`,
-      order_id: orderId,
-      product_id: product.id,
-      product_name: product.name,
-      size_detail: input.sizeDetail.trim() || `All Size: ${input.quantity}`,
-      quantity: input.quantity,
-      unit_price: product.price,
-      subtotal,
-    };
-
-    const newInvoice: Invoice = {
-      id: invoiceId,
-      invoice_number: `INV-2026-${orderNum}`,
-      order_id: orderId,
-      convection_id: product.convection_id,
-      total_amount: subtotal,
-      payment_status: "UNPAID",
-      payment_proof_url: null,
-      issued_at: now,
-      paid_at: null,
-    };
-
-    setState((prev) => ({
-      ...prev,
-      orders: [newOrder, ...prev.orders],
-      orderItems: [newItem, ...prev.orderItems],
-      invoices: [newInvoice, ...prev.invoices],
-    }));
-
-    return { order: newOrder, invoice: newInvoice };
+    return null;
   };
 
   const uploadPaymentProof = async (invoiceId: string) => {
@@ -250,7 +199,6 @@ export function VexioProvider({ children }: { children: React.ReactNode }) {
         body: JSON.stringify({ id: invoiceId, action: "upload_proof" }),
       });
     }
-
     setState((prev) => ({
       ...prev,
       invoices: prev.invoices.map((inv) =>
@@ -286,47 +234,8 @@ export function VexioProvider({ children }: { children: React.ReactNode }) {
             ? [json.financialRecord, ...prev.financialRecords]
             : prev.financialRecords,
         }));
-        return;
       }
     }
-
-    setState((prev) => {
-      const target = prev.invoices.find((inv) => inv.id === invoiceId);
-      if (!target || target.payment_status === "PAID") return prev;
-
-      const now = new Date().toISOString();
-      const today = now.slice(0, 10);
-      const alreadyRecorded = prev.financialRecords.some((f) => f.invoice_id === invoiceId);
-
-      const newRecord: FinancialRecord | null = alreadyRecorded
-        ? null
-        : {
-            id: `fin-${Date.now()}`,
-            convection_id: target.convection_id,
-            invoice_id: target.id,
-            type: "INCOME",
-            category: "Penjualan",
-            amount: target.total_amount,
-            description: `Pelunasan otomatis ${target.invoice_number}`,
-            record_date: today,
-            created_at: now,
-          };
-
-      return {
-        ...prev,
-        invoices: prev.invoices.map((inv) =>
-          inv.id === invoiceId ? { ...inv, payment_status: "PAID", paid_at: now } : inv
-        ),
-        orders: prev.orders.map((ord) =>
-          ord.id === target.order_id && ord.status === "PENDING"
-            ? { ...ord, status: "PROCESSING" }
-            : ord
-        ),
-        financialRecords: newRecord
-          ? [newRecord, ...prev.financialRecords]
-          : prev.financialRecords,
-      };
-    });
   };
 
   const updateOrderStatus = async (orderId: string, status: OrderStatus) => {
@@ -337,7 +246,6 @@ export function VexioProvider({ children }: { children: React.ReactNode }) {
         body: JSON.stringify({ id: orderId, status }),
       });
     }
-
     setState((prev) => ({
       ...prev,
       orders: prev.orders.map((ord) => (ord.id === orderId ? { ...ord, status } : ord)),
@@ -357,32 +265,13 @@ export function VexioProvider({ children }: { children: React.ReactNode }) {
           ...prev,
           products: [json.data, ...prev.products],
         }));
-        return;
       }
     }
-
-    const newProd: Product = {
-      id: `prod-${Date.now()}`,
-      convection_id: state.activeConvectionId,
-      category_id: input.category_id,
-      name: input.name,
-      description: input.description,
-      price: input.price,
-      min_order: input.min_order,
-      image_url: input.image_url || "/images/online-jersey-1.webp",
-      is_active: true,
-      created_at: new Date().toISOString(),
-    };
-    setState((prev) => ({
-      ...prev,
-      products: [newProd, ...prev.products],
-    }));
   };
 
   const toggleProductActive = async (productId: string) => {
     const target = state.products.find((p) => p.id === productId);
     if (!target) return;
-
     if (state.dbConnected) {
       await fetch("/api/products", {
         method: "PATCH",
@@ -390,7 +279,6 @@ export function VexioProvider({ children }: { children: React.ReactNode }) {
         body: JSON.stringify({ id: productId, is_active: !target.is_active }),
       });
     }
-
     setState((prev) => ({
       ...prev,
       products: prev.products.map((p) =>
@@ -405,7 +293,6 @@ export function VexioProvider({ children }: { children: React.ReactNode }) {
         method: "DELETE",
       });
     }
-
     setState((prev) => ({
       ...prev,
       products: prev.products.filter((p) => p.id !== productId),
@@ -425,31 +312,13 @@ export function VexioProvider({ children }: { children: React.ReactNode }) {
           ...prev,
           financialRecords: [json.data, ...prev.financialRecords],
         }));
-        return;
       }
     }
-
-    const newFin: FinancialRecord = {
-      id: `fin-${Date.now()}`,
-      convection_id: state.activeConvectionId,
-      invoice_id: null,
-      type: input.type,
-      category: input.category,
-      amount: input.amount,
-      description: input.description,
-      record_date: input.record_date,
-      created_at: new Date().toISOString(),
-    };
-    setState((prev) => ({
-      ...prev,
-      financialRecords: [newFin, ...prev.financialRecords],
-    }));
   };
 
   const toggleConvectionVerified = async (convectionId: string) => {
     const target = state.convections.find((c) => c.id === convectionId);
     if (!target) return;
-
     if (state.dbConnected) {
       await fetch("/api/convections", {
         method: "PATCH",
@@ -457,7 +326,6 @@ export function VexioProvider({ children }: { children: React.ReactNode }) {
         body: JSON.stringify({ id: convectionId, is_verified: !target.is_verified }),
       });
     }
-
     setState((prev) => ({
       ...prev,
       convections: prev.convections.map((c) =>
@@ -466,16 +334,13 @@ export function VexioProvider({ children }: { children: React.ReactNode }) {
     }));
   };
 
-  const resetDemoData = () => {
-    setState(DEFAULT_STATE);
-    localStorage.removeItem(STORAGE_KEY);
-  };
-
   return (
     <VexioContext.Provider
       value={{
         ...state,
-        setCurrentRole,
+        refreshAuth,
+        refreshBootstrap,
+        logout,
         setActiveConvectionId,
         placeOrder,
         uploadPaymentProof,
@@ -486,7 +351,6 @@ export function VexioProvider({ children }: { children: React.ReactNode }) {
         deleteProduct,
         addFinancialRecord,
         toggleConvectionVerified,
-        resetDemoData,
       }}
     >
       {children}
