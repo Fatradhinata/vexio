@@ -144,6 +144,7 @@ export function VexioProvider({ children }: { children: React.ReactNode }) {
           currentRole: user ? user.role : "CUSTOMER",
           activeConvectionId: user?.convectionId || prev.activeConvectionId,
         }));
+        await refreshBootstrap();
         return;
       }
     } catch {
