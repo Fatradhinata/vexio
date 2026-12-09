@@ -11,17 +11,18 @@ import type { Invoice, Order, Product } from "@/types/vexio";
 const easeTransition = [0.22, 1, 0.36, 1] as const;
 
 export default function CatalogSection() {
-  const { products, categories, convections, placeOrder } = useVexio();
+  const { authUser, products, categories, convections, placeOrder } = useVexio();
 
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("ALL");
   const [selectedProvince, setSelectedProvince] = useState("ALL");
 
   const [checkoutProduct, setCheckoutProduct] = useState<Product | null>(null);
-  const [customerName, setCustomerName] = useState("Andi Pratama");
+  const [customerName, setCustomerName] = useState("");
   const [quantity, setQuantity] = useState(12);
   const [sizeDetail, setSizeDetail] = useState("M: 5, L: 5, XL: 2");
   const [notes, setNotes] = useState("");
+  const [checkoutError, setCheckoutError] = useState("");
   const [createdResult, setCreatedResult] = useState<{
     order: Order;
     invoice: Invoice;
@@ -55,27 +56,32 @@ export default function CatalogSection() {
 
   const openCheckout = (product: Product) => {
     setCheckoutProduct(product);
+    setCustomerName(authUser?.name || "");
     setQuantity(product.min_order);
     setSizeDetail(
       `M: ${Math.ceil(product.min_order / 2)}, L: ${Math.floor(product.min_order / 2)}`
     );
     setNotes("");
+    setCheckoutError("");
     setCreatedResult(null);
   };
 
   const handleCheckoutSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!checkoutProduct) return;
+    setCheckoutError("");
     const safeQty = Math.max(checkoutProduct.min_order, quantity);
     const result = await placeOrder({
       productId: checkoutProduct.id,
-      customerName,
+      customerName: authUser?.name || customerName,
       quantity: safeQty,
       sizeDetail,
       notes,
     });
     if (result) {
       setCreatedResult(result);
+    } else {
+      setCheckoutError("Gagal membuat pesanan. Pastikan Anda sudah login.");
     }
   };
 
@@ -330,7 +336,27 @@ export default function CatalogSection() {
               </button>
             </div>
 
-            {createdResult ? (
+            {!authUser ? (
+              <div className="p-6 space-y-4 text-center">
+                <p className="text-sm font-semibold text-terra-black">
+                  Silakan masuk terlebih dahulu agar pesanan &amp; invoice tercatat atas akun Anda.
+                </p>
+                <div className="flex flex-col sm:flex-row gap-3 pt-2">
+                  <Link
+                    href="/login"
+                    className="flex-1 bg-terra-black text-white py-3.5 px-5 rounded-full text-xs font-bold uppercase tracking-widest hover:bg-terra-blue hover:text-terra-black border border-terra-black transition-colors"
+                  >
+                    Masuk Sekarang
+                  </Link>
+                  <Link
+                    href="/register"
+                    className="flex-1 py-3.5 px-5 rounded-full border border-terra-black/20 text-xs font-bold uppercase tracking-widest hover:bg-slate-100"
+                  >
+                    Daftar Akun
+                  </Link>
+                </div>
+              </div>
+            ) : createdResult ? (
               <div className="p-6 space-y-5">
                 <div className="flex items-start gap-3 rounded-2xl bg-emerald-50 border border-emerald-200 p-4">
                   <CheckCircle2 className="text-emerald-600 shrink-0 mt-0.5" size={20} />
@@ -397,11 +423,14 @@ export default function CatalogSection() {
                   <input
                     type="text"
                     required
+                    readOnly
                     value={customerName}
-                    onChange={(e) => setCustomerName(e.target.value)}
-                    className="w-full px-4 py-2.5 rounded-xl border border-terra-black/20 text-sm font-medium focus:outline-none focus:border-terra-black"
+                    className="w-full px-4 py-2.5 rounded-xl border border-terra-black/15 bg-slate-50 text-sm font-bold text-terra-black/80"
                   />
                 </div>
+                {checkoutError && (
+                  <p className="text-xs font-bold text-rose-600">{checkoutError}</p>
+                )}
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
