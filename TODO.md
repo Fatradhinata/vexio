@@ -21,9 +21,9 @@ Dokumen ini berisi daftar pekerjaan bertahap untuk menyelaraskan aplikasi **Vexi
 - [x] Hubungkan form checkout di `CatalogSection` agar otomatis memakai `customer_id` dan `customer_name` dari user yang sedang login (arahkan ke `/login` jika belum login).
 
 ## Fase 3: Kelengkapan Fitur Vendor & Super Admin
-- [ ] Tambah fitur **Edit Produk** pada `/dashboard/catalog` beserta endpoint `PUT` / `PATCH` di `/api/products`.
-- [ ] Tambah halaman **Profil Konveksi** (`/dashboard/profile`) untuk Vendor mengubah `shop_name`, `province`, `city`, `address`, `description`, dan `bank_account`.
-- [ ] Tambah fitur **Tambah / Kelola Kategori Global** untuk Super Admin di `/dashboard/admin`.
+- [x] Tambah fitur **Edit Produk** pada `/dashboard/catalog` beserta endpoint `PUT` / `PATCH` di `/api/products`.
+- [x] Tambah halaman **Profil Konveksi** (`/dashboard/profile`) untuk Vendor mengubah `shop_name`, `province`, `city`, `address`, `description`, dan `bank_account`.
+- [x] Tambah fitur **Tambah / Kelola Kategori Global** untuk Super Admin di `/dashboard/admin`.
 
 ## Fase 4: Polish Landing Page & Verifikasi End-to-End
 - [ ] Hubungkan klik kartu kategori di `ArenaSection` agar langsung scroll dan memfilter katalog di `#catalog`.
