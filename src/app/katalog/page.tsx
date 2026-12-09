@@ -151,7 +151,7 @@ export default function KatalogMarketplacePage() {
             </div>
             <p className="text-sm font-medium text-terra-black/75 max-w-md">
               Bandingkan produk dari {convections.length} konveksi di berbagai kota Indonesia. Bisa
-              pesan langsung (auto-invoice) atau konsultasi lewat WhatsApp.
+              pesan langsung atau konsultasi lewat WhatsApp.
             </p>
           </div>
 
