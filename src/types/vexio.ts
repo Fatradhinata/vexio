@@ -24,6 +24,7 @@ export interface Convection {
   address: string;
   description: string;
   bank_account: string;
+  phone?: string;
   is_verified: boolean;
   created_at: string;
 }
