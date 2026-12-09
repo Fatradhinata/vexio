@@ -319,7 +319,7 @@ export default function CatalogSection() {
                             onClick={() => openCheckout(prod)}
                             className="bg-terra-black text-white w-10 h-10 md:w-11 md:h-11 rounded-full flex items-center justify-center hover:bg-terra-blue hover:text-terra-black transition-colors duration-300 shadow-lg cursor-pointer active:scale-95"
                             aria-label={`Pesan ${prod.name}`}
-                            title="Pesan Langsung (Auto-Invoice)"
+                            title="Pesan Langsung"
                           >
                             <svg
                               className="w-4 h-4 md:w-5 md:h-5"
