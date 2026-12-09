@@ -42,7 +42,10 @@ export async function GET() {
       invoicesRes,
       financeRes,
     ] = await Promise.all([
-      supabaseAdmin.from("convections").select("*").order("created_at", { ascending: true }),
+      supabaseAdmin
+        .from("convections")
+        .select("*, users:user_id(phone)")
+        .order("created_at", { ascending: true }),
       supabaseAdmin.from("categories").select("*").order("name", { ascending: true }),
       supabaseAdmin.from("products").select("*").order("created_at", { ascending: false }),
       session ? ordersQuery : Promise.resolve({ data: [], error: null }),
@@ -100,11 +103,19 @@ export async function GET() {
         };
       });
 
+    const convections = (convectionsRes.data || []).map((row: Record<string, unknown>) => {
+      const userObj = row.users as { phone?: string } | null;
+      return {
+        ...row,
+        phone: userObj?.phone || "081234567890",
+      };
+    });
+
     return NextResponse.json({
       configured: true,
       tablesReady: true,
       data: {
-        convections: convectionsRes.data || [],
+        convections,
         categories: categoriesRes.data || [],
         products: productsRes.data || [],
         orders,
