@@ -308,16 +308,6 @@ export default function DashboardShell({ children }: { children: React.ReactNode
             </button>
 
             <h1 className="hidden text-xl font-bold text-slate-800 lg:block">{pageTitle}</h1>
-
-            <span
-              className={`hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
-                dbConnected
-                  ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                  : "bg-amber-50 text-amber-700 border border-amber-200"
-              }`}
-            >
-              {dbConnected ? "Supabase Live" : "Demo Local"}
-            </span>
           </div>
 
           <div className="flex items-center gap-3">
