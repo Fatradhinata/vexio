@@ -13,3 +13,13 @@ export function formatDateShort(iso: string): string {
     year: "numeric",
   });
 }
+
+export function buildWhatsAppUrl(phone: string | undefined, message: string): string {
+  const digits = (phone || "081234567890").replace(/\D/g, "");
+  const normalized = digits.startsWith("0")
+    ? `62${digits.slice(1)}`
+    : digits.startsWith("62")
+    ? digits
+    : `62${digits}`;
+  return `https://wa.me/${normalized}?text=${encodeURIComponent(message)}`;
+}
