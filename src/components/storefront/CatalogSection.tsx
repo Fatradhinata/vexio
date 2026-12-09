@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { Search, MapPin, ShieldCheck, X, CheckCircle2, ArrowRight } from "lucide-react";
@@ -27,6 +27,27 @@ export default function CatalogSection() {
     order: Order;
     invoice: Invoice;
   } | null>(null);
+
+  useEffect(() => {
+    const onFilter = (ev: Event) => {
+      const custom = ev as CustomEvent<{ query?: string }>;
+      const q = custom.detail?.query || "";
+      if (!q) return;
+      const lower = q.toLowerCase();
+      const matchedCategory = categories.find(
+        (c) => lower.includes(c.name.toLowerCase()) || c.name.toLowerCase().includes(lower)
+      );
+      if (matchedCategory) {
+        setSelectedCategory(matchedCategory.id);
+        setSearch("");
+      } else {
+        setSelectedCategory("ALL");
+        setSearch(q.split(" ")[0]);
+      }
+    };
+    window.addEventListener("vexio:filter-catalog", onFilter);
+    return () => window.removeEventListener("vexio:filter-catalog", onFilter);
+  }, [categories]);
 
   const provinces = useMemo(() => {
     const unique = Array.from(new Set(convections.map((c) => c.province)));
