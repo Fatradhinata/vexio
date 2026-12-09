@@ -52,7 +52,7 @@ CREATE TABLE IF NOT EXISTS orders (
   convection_id uuid NOT NULL REFERENCES convections(id) ON DELETE RESTRICT,
   total_amount integer NOT NULL CHECK (total_amount >= 0),
   notes text,
-  status varchar(20) NOT NULL DEFAULT 'PENDING' CHECK (status IN ('PENDING', 'PROCESSING', 'COMPLETED', 'CANCELLED')),
+  status varchar(20) NOT NULL DEFAULT 'PENDING' CHECK (status IN ('PENDING', 'PROCESSING', 'SHIPPED', 'COMPLETED', 'CANCELLED')),
   created_at timestamp NOT NULL DEFAULT now()
 );
 
