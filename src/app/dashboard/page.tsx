@@ -17,6 +17,7 @@ import { formatDateShort, formatRupiah } from "@/lib/format";
 
 export default function DashboardOverviewPage() {
   const {
+    authUser,
     currentRole,
     activeConvectionId,
     convections,
@@ -28,11 +29,12 @@ export default function DashboardOverviewPage() {
 
   const activeVendor = convections.find((c) => c.id === activeConvectionId);
   const displayName =
-    currentRole === "VENDOR"
+    authUser?.name ||
+    (currentRole === "VENDOR"
       ? activeVendor?.shop_name || "Vendor Konveksi"
       : currentRole === "SUPER_ADMIN"
       ? "Super Admin"
-      : "Andi Pratama";
+      : "Customer");
 
   const scopedOrders =
     currentRole === "VENDOR"
@@ -71,6 +73,100 @@ export default function DashboardOverviewPage() {
     { href: "/dashboard/orders", label: "Kelola Invoice", icon: Receipt },
     { href: "/dashboard/finance", label: "Catat Kas", icon: Wallet },
   ];
+
+  if (currentRole === "CUSTOMER") {
+    const processingCount = scopedOrders.filter((o) => o.status === "PROCESSING").length;
+    const completedCount = scopedOrders.filter((o) => o.status === "COMPLETED").length;
+
+    return (
+      <div className="space-y-8 pb-10">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="text-2xl font-bold tracking-tight text-slate-900">
+              Ringkasan Pesanan Saya
+            </h2>
+            <p className="text-slate-500 text-sm mt-1">
+              Halo <span className="font-bold text-sky-600">{displayName}</span>, pantau status
+              pesanan dan tagihan invoice konveksi Anda di sini.
+            </p>
+          </div>
+          <Link
+            href="/#catalog"
+            className="inline-flex items-center gap-2 px-4 py-2.5 bg-sky-600 text-white rounded-xl text-xs font-bold hover:bg-sky-700 transition-colors self-start"
+          >
+            Pesan dari Katalog
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="bg-white border border-slate-100 rounded-2xl p-6 shadow-xs">
+            <p className="text-xs font-medium text-slate-500">Total Pesanan</p>
+            <h4 className="text-2xl font-extrabold text-slate-900 mt-1 tabular-nums">
+              {scopedOrders.length} Order
+            </h4>
+          </div>
+          <div className="bg-white border border-slate-100 rounded-2xl p-6 shadow-xs">
+            <p className="text-xs font-medium text-slate-500">Invoice Belum Lunas</p>
+            <h4 className="text-2xl font-extrabold text-amber-600 mt-1 tabular-nums">
+              {unpaidInvoices.length} Tagihan
+            </h4>
+          </div>
+          <div className="bg-white border border-slate-100 rounded-2xl p-6 shadow-xs">
+            <p className="text-xs font-medium text-slate-500">Sedang Diproses</p>
+            <h4 className="text-2xl font-extrabold text-sky-600 mt-1 tabular-nums">
+              {processingCount} Order
+            </h4>
+          </div>
+          <div className="bg-white border border-slate-100 rounded-2xl p-6 shadow-xs">
+            <p className="text-xs font-medium text-slate-500">Selesai</p>
+            <h4 className="text-2xl font-extrabold text-emerald-600 mt-1 tabular-nums">
+              {completedCount} Order
+            </h4>
+          </div>
+        </div>
+
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+            <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider">
+              Invoice &amp; Pesanan Terbaru
+            </h3>
+            <Link href="/dashboard/orders" className="text-xs font-bold text-sky-600 hover:underline">
+              Lihat Detail &amp; Upload Bukti
+            </Link>
+          </div>
+          <div className="divide-y divide-slate-100">
+            {scopedInvoices.slice(0, 5).map((inv) => {
+              const vendor = convections.find((c) => c.id === inv.convection_id);
+              return (
+                <div key={inv.id} className="px-6 py-4 flex items-center justify-between gap-3">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="font-bold text-sm text-slate-900">{inv.invoice_number}</span>
+                      <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-slate-100 text-slate-700">
+                        {inv.payment_status}
+                      </span>
+                    </div>
+                    <p className="text-xs text-slate-500 mt-1">
+                      {vendor?.shop_name} • {formatDateShort(inv.issued_at)}
+                    </p>
+                  </div>
+                  <span className="font-extrabold text-sm text-slate-900 tabular-nums">
+                    {formatRupiah(inv.total_amount)}
+                  </span>
+                </div>
+              );
+            })}
+            {scopedInvoices.length === 0 && (
+              <div className="p-8 text-center text-sm text-slate-500">
+                Belum ada pesanan. Silakan pilih produk dari katalog untuk membuat pesanan pertama.
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-8 pb-10">
