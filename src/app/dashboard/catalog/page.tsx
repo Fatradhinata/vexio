@@ -2,12 +2,13 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Plus, Trash2, Eye, EyeOff, X, Package, CheckCircle2, Layers } from "lucide-react";
+import { Plus, Trash2, Eye, EyeOff, X, Package, CheckCircle2, Layers, Pencil } from "lucide-react";
 import { useVexio } from "@/lib/vexio-store";
 import { formatRupiah } from "@/lib/format";
 import { PageHeaderBanner } from "@/components/ui/PageHeaderBanner";
 import { StatsCard } from "@/components/ui/StatsCard";
 import { SectionHeader } from "@/components/ui/SectionHeader";
+import type { Product } from "@/types/vexio";
 
 const IMAGE_PRESETS = [
   { label: "Jersey 1", url: "/images/online-jersey-1.webp" },
@@ -25,11 +26,13 @@ export default function VendorCatalogPage() {
     categories,
     convections,
     addProduct,
+    updateProduct,
     toggleProductActive,
     deleteProduct,
   } = useVexio();
 
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [categoryId, setCategoryId] = useState(categories[0]?.id || "cat-1");
   const [price, setPrice] = useState(95000);
@@ -44,19 +47,45 @@ export default function VendorCatalogPage() {
 
   const activeCount = visibleProducts.filter((p) => p.is_active).length;
 
-  const handleCreate = async (e: React.FormEvent) => {
+  const openCreateModal = () => {
+    setEditingId(null);
+    setName("");
+    setCategoryId(categories[0]?.id || "cat-1");
+    setPrice(95000);
+    setMinOrder(12);
+    setDescription("");
+    setImageUrl(IMAGE_PRESETS[0].url);
+    setIsModalOpen(true);
+  };
+
+  const openEditModal = (prod: Product) => {
+    setEditingId(prod.id);
+    setName(prod.name);
+    setCategoryId(prod.category_id);
+    setPrice(prod.price);
+    setMinOrder(prod.min_order);
+    setDescription(prod.description);
+    setImageUrl(prod.image_url);
+    setIsModalOpen(true);
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) return;
-    await addProduct({
+    const payload = {
       name: name.trim(),
       category_id: categoryId,
       price: Number(price),
       min_order: Number(minOrder),
       description: description.trim() || "Produk konveksi custom berkualitas.",
       image_url: imageUrl,
-    });
-    setName("");
-    setDescription("");
+    };
+
+    if (editingId) {
+      await updateProduct(editingId, payload);
+    } else {
+      await addProduct(payload);
+    }
     setIsModalOpen(false);
   };
 
@@ -71,7 +100,7 @@ export default function VendorCatalogPage() {
         actionButton={
           <button
             type="button"
-            onClick={() => setIsModalOpen(true)}
+            onClick={openCreateModal}
             className="inline-flex items-center gap-2 rounded-xl bg-[#BDE0FF] px-5 py-3 text-xs font-extrabold uppercase tracking-wider text-[#1A1A1A] hover:bg-white active:scale-95 transition-all cursor-pointer shadow-lg"
           >
             <Plus className="w-4 h-4" />
@@ -165,6 +194,14 @@ export default function VendorCatalogPage() {
               <div className="px-5 py-3 border-t border-slate-100 flex items-center justify-between gap-2 bg-slate-50/70">
                 <button
                   type="button"
+                  onClick={() => openEditModal(prod)}
+                  className="inline-flex items-center gap-1 text-xs font-extrabold text-sky-600 hover:text-sky-700 active:scale-95 transition-all cursor-pointer"
+                >
+                  <Pencil className="w-3.5 h-3.5" />
+                  Edit
+                </button>
+                <button
+                  type="button"
                   onClick={() => toggleProductActive(prod.id)}
                   className="inline-flex items-center gap-1.5 text-xs font-extrabold text-slate-700 hover:text-slate-950 active:scale-95 transition-all cursor-pointer"
                 >
@@ -190,7 +227,7 @@ export default function VendorCatalogPage() {
           <div className="bg-white rounded-2xl border border-slate-200 w-full max-w-lg overflow-hidden shadow-2xl">
             <div className="bg-gradient-to-r from-[#1A1A1A] to-slate-900 px-6 py-4 flex items-center justify-between text-white">
               <h3 className="font-black text-base uppercase">
-                Tambah Produk Katalog
+                {editingId ? "Edit Produk Katalog" : "Tambah Produk Katalog"}
               </h3>
               <button
                 type="button"
@@ -201,7 +238,7 @@ export default function VendorCatalogPage() {
               </button>
             </div>
 
-            <form onSubmit={handleCreate} className="p-6 space-y-4">
+            <form onSubmit={handleSubmit} className="p-6 space-y-4">
               <div>
                 <label className="block text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-1.5">
                   Nama Produk
@@ -297,7 +334,7 @@ export default function VendorCatalogPage() {
                 type="submit"
                 className="w-full bg-[#1A1A1A] text-[#BDE0FF] py-3.5 rounded-xl text-xs font-extrabold uppercase tracking-widest hover:bg-[#57B0FF] hover:text-white active:scale-95 transition-all cursor-pointer shadow-lg"
               >
-                Simpan ke Katalog
+                {editingId ? "Simpan Perubahan" : "Simpan ke Katalog"}
               </button>
             </form>
           </div>
