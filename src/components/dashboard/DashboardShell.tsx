@@ -49,6 +49,13 @@ const NAV_ITEMS = [
     roles: ["VENDOR", "SUPER_ADMIN"] as UserRole[],
   },
   {
+    label: "Profil Konveksi",
+    href: "/dashboard/profile",
+    icon: Store,
+    section: "PENGATURAN",
+    roles: ["VENDOR"] as UserRole[],
+  },
+  {
     label: "Moderasi Vendor",
     href: "/dashboard/admin",
     icon: ShieldCheck,
