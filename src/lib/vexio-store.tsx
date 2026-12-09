@@ -71,6 +71,15 @@ interface VexioState {
   financialRecords: FinancialRecord[];
 }
 
+interface UpdateConvectionInput {
+  shop_name: string;
+  province: string;
+  city: string;
+  address: string;
+  description: string;
+  bank_account: string;
+}
+
 interface VexioContextValue extends VexioState {
   refreshAuth: () => Promise<void>;
   refreshBootstrap: () => Promise<void>;
@@ -81,10 +90,14 @@ interface VexioContextValue extends VexioState {
   verifyInvoicePaid: (invoiceId: string) => Promise<void>;
   updateOrderStatus: (orderId: string, status: OrderStatus) => Promise<void>;
   addProduct: (input: NewProductInput) => Promise<void>;
+  updateProduct: (productId: string, input: NewProductInput) => Promise<void>;
   toggleProductActive: (productId: string) => Promise<void>;
   deleteProduct: (productId: string) => Promise<void>;
   addFinancialRecord: (input: NewFinancialInput) => Promise<void>;
   toggleConvectionVerified: (convectionId: string) => Promise<void>;
+  updateConvectionProfile: (convectionId: string, input: UpdateConvectionInput) => Promise<boolean>;
+  addCategory: (name: string) => Promise<boolean>;
+  deleteCategory: (categoryId: string) => Promise<boolean>;
 }
 
 const DEFAULT_STATE: VexioState = {
@@ -270,6 +283,28 @@ export function VexioProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const updateProduct = async (productId: string, input: NewProductInput) => {
+    if (state.dbConnected) {
+      const res = await fetch("/api/products", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: productId, ...input }),
+      });
+      if (res.ok) {
+        const json = await res.json();
+        setState((prev) => ({
+          ...prev,
+          products: prev.products.map((p) => (p.id === productId ? json.data : p)),
+        }));
+        return;
+      }
+    }
+    setState((prev) => ({
+      ...prev,
+      products: prev.products.map((p) => (p.id === productId ? { ...p, ...input } : p)),
+    }));
+  };
+
   const toggleProductActive = async (productId: string) => {
     const target = state.products.find((p) => p.id === productId);
     if (!target) return;
@@ -335,6 +370,56 @@ export function VexioProvider({ children }: { children: React.ReactNode }) {
     }));
   };
 
+  const updateConvectionProfile = async (
+    convectionId: string,
+    input: UpdateConvectionInput
+  ) => {
+    if (state.dbConnected) {
+      const res = await fetch("/api/convections", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: convectionId, ...input }),
+      });
+      if (!res.ok) return false;
+      const json = await res.json();
+      setState((prev) => ({
+        ...prev,
+        convections: prev.convections.map((c) => (c.id === convectionId ? json.data : c)),
+      }));
+      return true;
+    }
+    return false;
+  };
+
+  const addCategory = async (name: string) => {
+    if (!state.dbConnected) return false;
+    const res = await fetch("/api/categories", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name }),
+    });
+    if (!res.ok) return false;
+    const json = await res.json();
+    setState((prev) => ({
+      ...prev,
+      categories: [...prev.categories, json.data],
+    }));
+    return true;
+  };
+
+  const deleteCategory = async (categoryId: string) => {
+    if (!state.dbConnected) return false;
+    const res = await fetch(`/api/categories?id=${encodeURIComponent(categoryId)}`, {
+      method: "DELETE",
+    });
+    if (!res.ok) return false;
+    setState((prev) => ({
+      ...prev,
+      categories: prev.categories.filter((c) => c.id !== categoryId),
+    }));
+    return true;
+  };
+
   return (
     <VexioContext.Provider
       value={{
@@ -348,10 +433,14 @@ export function VexioProvider({ children }: { children: React.ReactNode }) {
         verifyInvoicePaid,
         updateOrderStatus,
         addProduct,
+        updateProduct,
         toggleProductActive,
         deleteProduct,
         addFinancialRecord,
         toggleConvectionVerified,
+        updateConvectionProfile,
+        addCategory,
+        deleteCategory,
       }}
     >
       {children}
