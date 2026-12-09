@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   LayoutDashboard,
   Package,
@@ -13,7 +13,8 @@ import {
   Menu,
   X,
   ExternalLink,
-  RotateCcw,
+  LogOut,
+  LogIn,
 } from "lucide-react";
 import { useVexio } from "@/lib/vexio-store";
 import type { UserRole } from "@/types/vexio";
@@ -58,18 +59,50 @@ const NAV_ITEMS = [
 
 export default function DashboardShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
 
   const {
+    authUser,
+    authLoaded,
+    logout,
     currentRole,
-    setCurrentRole,
     dbConnected,
     convections,
     activeConvectionId,
     setActiveConvectionId,
-    resetDemoData,
   } = useVexio();
+
+  if (authLoaded && !authUser) {
+    return (
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4 font-sans">
+        <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm text-center space-y-4">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-sky-50 text-sky-600">
+            <LogIn size={22} />
+          </div>
+          <h2 className="text-xl font-bold text-slate-900">Sesi Login Diperlukan</h2>
+          <p className="text-sm text-slate-500">
+            Silakan masuk terlebih dahulu menggunakan akun Customer, Vendor, atau Super Admin.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-2 pt-2">
+            <Link
+              href="/login"
+              className="flex-1 rounded-xl bg-sky-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-sky-700 transition-colors"
+            >
+              Masuk Sekarang
+            </Link>
+            <Link
+              href="/"
+              className="flex-1 rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50 transition-colors"
+            >
+              Kembali ke Katalog
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   const visibleNav = NAV_ITEMS.filter((item) => item.roles.includes(currentRole));
   const activeVendor = convections.find((c) => c.id === activeConvectionId);
@@ -83,15 +116,20 @@ export default function DashboardShell({ children }: { children: React.ReactNode
       ? "VEXIO ADMIN"
       : "VEXIO";
 
+  const handleLogout = async () => {
+    await logout();
+    router.push("/login");
+    router.refresh();
+  };
+
   return (
     <div className="min-h-screen bg-slate-50 font-sans text-slate-900 selection:bg-sky-100 selection:text-sky-700 flex">
-      {/* Desktop Sidebar (100% Konvexi Sidebar Style + Blue Accent) */}
+      {/* Desktop Sidebar */}
       <aside
         className={`fixed left-0 top-0 z-40 hidden h-screen border-r border-slate-100 bg-white/85 backdrop-blur-xl lg:flex lg:flex-col shadow-[4px_0_24px_rgba(0,0,0,0.02)] transition-all duration-300 ease-in-out ${
           isCollapsed ? "w-20" : "w-64"
         }`}
       >
-        {/* 1. Logo / Tenant Brand Area */}
         <div
           className={`flex h-16 shrink-0 items-center transition-all duration-300 ${
             isCollapsed ? "justify-center" : "px-6"
@@ -102,17 +140,13 @@ export default function DashboardShell({ children }: { children: React.ReactNode
               V
             </div>
             {!isCollapsed && (
-              <span
-                className="text-[15px] font-black tracking-tight text-slate-800 truncate"
-                title={brandText}
-              >
+              <span className="text-[15px] font-black tracking-tight text-slate-800 truncate" title={brandText}>
                 {brandText}
               </span>
             )}
           </Link>
         </div>
 
-        {/* 2. Menu Items */}
         <div className="flex-1 overflow-y-auto px-4 py-6">
           <div className="flex flex-col gap-1 relative">
             {visibleNav.map((item, idx) => {
@@ -156,8 +190,7 @@ export default function DashboardShell({ children }: { children: React.ReactNode
           </div>
         </div>
 
-        {/* 3. Bottom Storefront Action */}
-        <div className="border-t border-slate-100 p-4">
+        <div className="border-t border-slate-100 p-4 space-y-2">
           <Link
             href="/"
             className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-bold text-slate-700 hover:border-sky-300 hover:text-sky-600 hover:bg-sky-50/40 active:scale-95 transition-all shadow-xs"
@@ -165,6 +198,14 @@ export default function DashboardShell({ children }: { children: React.ReactNode
             <ExternalLink size={14} className="shrink-0" />
             {!isCollapsed && <span>Ke Katalog Publik</span>}
           </Link>
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="flex w-full items-center justify-center gap-2 rounded-xl border border-rose-200 bg-rose-50/50 px-3 py-2 text-xs font-bold text-rose-600 hover:bg-rose-100 active:scale-95 transition-all cursor-pointer"
+          >
+            <LogOut size={14} className="shrink-0" />
+            {!isCollapsed && <span>Keluar</span>}
+          </button>
         </div>
       </aside>
 
@@ -210,14 +251,24 @@ export default function DashboardShell({ children }: { children: React.ReactNode
               </nav>
             </div>
 
-            <Link
-              href="/"
-              onClick={() => setIsMobileOpen(false)}
-              className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl bg-sky-600 text-white text-xs font-bold"
-            >
-              <Store size={15} />
-              Ke Katalog Publik
-            </Link>
+            <div className="space-y-2">
+              <Link
+                href="/"
+                onClick={() => setIsMobileOpen(false)}
+                className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl bg-sky-600 text-white text-xs font-bold"
+              >
+                <Store size={15} />
+                Ke Katalog Publik
+              </Link>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl border border-rose-200 bg-rose-50 text-rose-600 text-xs font-bold cursor-pointer"
+              >
+                <LogOut size={15} />
+                Keluar
+              </button>
+            </div>
           </div>
         </div>
       )}
@@ -228,7 +279,6 @@ export default function DashboardShell({ children }: { children: React.ReactNode
           isCollapsed ? "lg:pl-20" : "lg:pl-64"
         }`}
       >
-        {/* Konvexi Sticky Header */}
         <header className="sticky top-0 z-30 flex h-16 w-full items-center justify-between border-b border-slate-200 bg-white/80 px-4 backdrop-blur-md lg:px-8 transition-all duration-300">
           <div className="flex items-center gap-3">
             <button
@@ -262,8 +312,8 @@ export default function DashboardShell({ children }: { children: React.ReactNode
             </span>
           </div>
 
-          <div className="flex items-center gap-2 lg:gap-3">
-            {currentRole === "VENDOR" && (
+          <div className="flex items-center gap-3">
+            {currentRole === "SUPER_ADMIN" && (
               <select
                 value={activeConvectionId}
                 onChange={(e) => setActiveConvectionId(e.target.value)}
@@ -278,32 +328,19 @@ export default function DashboardShell({ children }: { children: React.ReactNode
               </select>
             )}
 
-            <div className="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
-              {(["CUSTOMER", "VENDOR", "SUPER_ADMIN"] as UserRole[]).map((role) => (
-                <button
-                  key={role}
-                  type="button"
-                  onClick={() => setCurrentRole(role)}
-                  className={`px-2.5 sm:px-3 py-1 rounded-lg text-[11px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
-                    currentRole === role
-                      ? "bg-sky-600 text-white shadow-xs"
-                      : "text-slate-600 hover:text-slate-900"
-                  }`}
-                >
-                  {role === "SUPER_ADMIN" ? "Admin" : role}
-                </button>
-              ))}
-            </div>
-
-            <button
-              type="button"
-              onClick={resetDemoData}
-              title="Reset data"
-              className="h-9 w-9 flex items-center justify-center rounded-xl border border-slate-200/60 bg-white hover:bg-slate-100 text-slate-500 hover:text-slate-800 transition-colors cursor-pointer"
-              aria-label="Reset data"
-            >
-              <RotateCcw size={15} />
-            </button>
+            {authUser && (
+              <div className="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 shadow-xs">
+                <div className="h-7 w-7 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center text-xs font-black">
+                  {authUser.name.charAt(0).toUpperCase()}
+                </div>
+                <div className="hidden sm:block leading-tight">
+                  <p className="text-xs font-bold text-slate-800">{authUser.name}</p>
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-sky-600">
+                    {authUser.role}
+                  </p>
+                </div>
+              </div>
+            )}
           </div>
         </header>
 
