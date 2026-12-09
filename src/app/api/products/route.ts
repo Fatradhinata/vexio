@@ -28,6 +28,32 @@ export async function POST(req: Request) {
   return NextResponse.json({ data }, { status: 201 });
 }
 
+export async function PUT(req: Request) {
+  if (!supabaseAdmin) {
+    return NextResponse.json({ error: "Supabase not configured" }, { status: 503 });
+  }
+
+  const body = await req.json();
+  const { data, error } = await supabaseAdmin
+    .from("products")
+    .update({
+      category_id: body.category_id,
+      name: body.name,
+      description: body.description,
+      price: Number(body.price),
+      min_order: Number(body.min_order),
+      image_url: body.image_url,
+    })
+    .eq("id", body.id)
+    .select()
+    .single();
+
+  if (error) {
+    return NextResponse.json({ error: error.message }, { status: 400 });
+  }
+  return NextResponse.json({ data });
+}
+
 export async function PATCH(req: Request) {
   if (!supabaseAdmin) {
     return NextResponse.json({ error: "Supabase not configured" }, { status: 503 });
