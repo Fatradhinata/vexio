@@ -151,7 +151,7 @@ export default function OrdersAndInvoicesPage() {
                 <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-100">
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-display font-black text-base text-slate-900">
+                      <span className="font-black text-base text-slate-900">
                         {order.order_code}
                       </span>
                       {invoice && (
@@ -185,7 +185,7 @@ export default function OrdersAndInvoicesPage() {
                     <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
                       Total Tagihan
                     </p>
-                    <p className="font-display font-black text-xl text-slate-900 tabular-nums">
+                    <p className="font-black text-xl text-slate-900 tabular-nums">
                       {formatRupiah(order.total_amount)}
                     </p>
                   </div>
@@ -204,7 +204,7 @@ export default function OrdersAndInvoicesPage() {
                           {formatRupiah(item.unit_price)}
                         </p>
                       </div>
-                      <span className="font-display font-black text-slate-900 tabular-nums">
+                      <span className="font-black text-slate-900 tabular-nums">
                         {formatRupiah(item.subtotal)}
                       </span>
                     </div>
