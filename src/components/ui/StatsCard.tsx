@@ -78,7 +78,7 @@ export function StatsCard({
         </p>
 
         <p
-          className={`font-display text-xl font-black leading-none mt-2 tabular-nums ${
+          className={`text-xl font-black leading-none mt-2 tabular-nums ${
             alert ? "text-red-700" : "text-slate-900"
           }`}
         >
