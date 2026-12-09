@@ -44,3 +44,13 @@
 - `src/app/dashboard/catalog/page.tsx` - Tambah tombol & modal `Edit Produk`.
 - `src/app/dashboard/admin/page.tsx` - Tambah section `Kelola Kategori Global` untuk Super Admin.
 - `TODO.md` - Tandai seluruh item Fase 3 selesai.
+
+---
+
+# Modified Files (Fase 4: Polish Landing Page & Verifikasi End-to-End)
+
+## File Diubah
+- `src/components/storefront/ArenaSection.tsx` - Tambah handler klik kartu kategori yang mengirim event `vexio:filter-catalog` dan scroll ke `#catalog`.
+- `src/components/storefront/CatalogSection.tsx` - Tambah listener event `vexio:filter-catalog` untuk memfilter produk dari `ArenaSection`.
+- `src/components/storefront/FooterSection.tsx` - Tambah state & pesan konfirmasi saat form newsletter disubmit.
+- `TODO.md` - Tandai seluruh item Fase 4 selesai.
