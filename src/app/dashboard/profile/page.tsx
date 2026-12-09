@@ -76,7 +76,7 @@ export default function VendorProfilePage() {
         {saved && (
           <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-bold text-emerald-700">
             <CheckCircle2 className="w-4 h-4 shrink-0" />
-            Profil konveksi berhasil diperbarui ke database Supabase.
+            Profil konveksi berhasil diperbarui.
           </div>
         )}
 
