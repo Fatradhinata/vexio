@@ -21,8 +21,8 @@ export default function Navbar() {
   const navLinks = [
     { name: "Home", href: "/" },
     { name: "Katalog", href: "/katalog" },
+    { name: "Galeri", href: "/#gallery" },
     { name: "Kategori", href: "/#categories" },
-    { name: "Dashboard", href: authUser ? "/dashboard" : "/login" },
   ];
 
   return (
