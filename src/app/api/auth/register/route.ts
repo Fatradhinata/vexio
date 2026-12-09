@@ -56,9 +56,9 @@ export async function POST(req: Request) {
     const city = String(body.city || "").trim();
     const address = String(body.address || "").trim();
     const description = String(body.description || "").trim();
-    const bankAccount = String(body.bank_account || "").trim();
+    const bankAccount = String(body.bank_account || "-").trim() || "-";
 
-    if (!shopName || !province || !city || !address || !bankAccount) {
+    if (!shopName || !province || !city || !address) {
       await supabaseAdmin.from("users").delete().eq("id", createdUser.id);
       return NextResponse.json(
         { error: "Data profil konveksi wajib dilengkapi untuk akun Vendor" },
