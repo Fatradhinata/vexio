@@ -164,6 +164,8 @@ export default function OrdersAndInvoicesPage() {
                         className={`px-2.5 py-0.5 rounded-md text-[10px] font-black uppercase border ${
                           order.status === "COMPLETED"
                             ? "bg-emerald-100 text-emerald-700 border-emerald-200"
+                            : order.status === "SHIPPED"
+                            ? "bg-sky-100 text-sky-700 border-sky-200"
                             : order.status === "PROCESSING"
                             ? "bg-blue-100 text-blue-700 border-blue-200"
                             : order.status === "CANCELLED"
@@ -270,6 +272,7 @@ export default function OrdersAndInvoicesPage() {
                         >
                           <option value="PENDING">PENDING</option>
                           <option value="PROCESSING">PROCESSING</option>
+                          <option value="SHIPPED">SHIPPED (Dikirim)</option>
                           <option value="COMPLETED">COMPLETED</option>
                           <option value="CANCELLED">CANCELLED</option>
                         </select>
