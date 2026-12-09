@@ -3,8 +3,10 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, LogIn } from "lucide-react";
+import { Home, LogIn } from "lucide-react";
 import { useVexio } from "@/lib/vexio-store";
+import SilkBackground from "@/components/SilkBackground";
+import FinancialAbstractBackdrop from "@/components/FinancialAbstractBackdrop";
 
 const DEMO_ACCOUNTS = [
   {
@@ -65,99 +67,116 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col justify-center items-center p-4 font-sans text-slate-900">
-      <div className="w-full max-w-md space-y-4">
+    <div className="min-h-screen w-full relative flex items-center justify-center p-6 font-sans overflow-hidden">
+      <SilkBackground variant="login" />
+      <FinancialAbstractBackdrop />
+
+      {/* Top Navigation */}
+      <div className="absolute top-6 left-6 right-6 flex items-center justify-between z-20">
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-slate-900 transition-colors"
+          className="inline-flex items-center gap-3 text-white/80 hover:text-terra-blue transition-all group"
         >
-          <ArrowLeft size={14} />
-          Kembali ke Katalog
+          <div className="p-2.5 bg-white/10 backdrop-blur-md border border-white/15 rounded-full group-hover:bg-terra-blue group-hover:text-terra-black group-hover:border-terra-blue transition-all duration-300">
+            <Home size={18} />
+          </div>
+          <span className="font-bold text-xs tracking-[0.2em] uppercase">Beranda</span>
         </Link>
 
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6">
-          <div>
-            <div className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-sky-500 text-white font-black text-sm mb-3">
-              V
-            </div>
-            <h1 className="text-2xl font-black tracking-tight text-slate-900">Masuk ke Vexio</h1>
-            <p className="text-sm text-slate-500 mt-1">
-              Gunakan akun Customer, Vendor Konveksi, atau Super Admin.
-            </p>
+        <span className="font-display font-black text-xl tracking-tighter uppercase text-white">
+          VEXIO<span className="text-terra-blue">.</span>
+        </span>
+      </div>
+
+      {/* Centered Frosted Glass Card */}
+      <div className="w-full max-w-md bg-white/95 backdrop-blur-xl p-8 sm:p-10 rounded-[2rem] shadow-[0_25px_70px_rgba(0,0,0,0.45)] border border-white/40 relative z-10 text-terra-black space-y-6">
+        <div className="text-center">
+          <div className="inline-flex items-center gap-2 mb-3">
+            <span className="h-[2px] w-6 bg-terra-blue" />
+            <span className="text-terra-blue-dark font-black tracking-[0.3em] uppercase text-[10px]">
+              Member Area
+            </span>
+            <span className="h-[2px] w-6 bg-terra-blue" />
           </div>
-
-          {error && (
-            <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-bold text-rose-700">
-              {error}
-            </div>
-          )}
-
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
-                Email
-              </label>
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="nama@email.com"
-                className="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-semibold focus:ring-2 focus:ring-sky-400 focus:border-sky-400 outline-none"
-              />
-            </div>
-
-            <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
-                Password
-              </label>
-              <input
-                type="password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Masukkan password"
-                className="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-semibold focus:ring-2 focus:ring-sky-400 focus:border-sky-400 outline-none"
-              />
-            </div>
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-sky-600 px-5 py-3 text-sm font-extrabold text-white hover:bg-sky-700 active:scale-95 transition-all disabled:opacity-50 cursor-pointer"
-            >
-              <LogIn size={16} />
-              {loading ? "Memproses..." : "Masuk"}
-            </button>
-          </form>
-
-          {/* Quick Demo Accounts */}
-          <div className="pt-4 border-t border-slate-100 space-y-2.5">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
-              Akun Demo (Sekali Klik)
-            </p>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              {DEMO_ACCOUNTS.map((acc) => (
-                <button
-                  key={acc.email}
-                  type="button"
-                  disabled={loading}
-                  onClick={() => submitLogin(acc.email, acc.password)}
-                  className="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-sky-50 hover:border-sky-300 text-[11px] font-bold text-slate-700 hover:text-sky-700 active:scale-95 transition-all cursor-pointer"
-                >
-                  {acc.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <p className="text-center text-xs text-slate-500">
-            Belum punya akun?{" "}
-            <Link href="/register" className="font-bold text-sky-600 hover:underline">
-              Daftar Sekarang
-            </Link>
+          <h1 className="font-display font-black text-2xl sm:text-3xl text-terra-black uppercase tracking-tight mb-1.5">
+            Selamat Datang
+          </h1>
+          <p className="text-xs sm:text-sm text-gray-500 font-medium">
+            Masuk sebagai Customer, Vendor Konveksi, atau Super Admin.
           </p>
         </div>
+
+        {error && (
+          <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-bold text-rose-700">
+            {error}
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+              Email
+            </label>
+            <input
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="nama@email.com"
+              className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-sm font-semibold focus:ring-2 focus:ring-sky-400 focus:border-sky-400 outline-none"
+            />
+          </div>
+
+          <div>
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+              Password
+            </label>
+            <input
+              type="password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Masukkan password"
+              className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-sm font-semibold focus:ring-2 focus:ring-sky-400 focus:border-sky-400 outline-none"
+            />
+          </div>
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-terra-black px-5 py-3.5 text-xs font-bold uppercase tracking-widest text-white hover:bg-terra-blue hover:text-terra-black active:scale-95 transition-all disabled:opacity-50 cursor-pointer shadow-lg"
+          >
+            <LogIn size={16} />
+            {loading ? "Memproses..." : "Masuk"}
+          </button>
+        </form>
+
+        {/* Quick Demo Accounts */}
+        <div className="pt-4 border-t border-slate-200/70 space-y-2.5">
+          <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 text-center">
+            Akun Demo (Sekali Klik)
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            {DEMO_ACCOUNTS.map((acc) => (
+              <button
+                key={acc.email}
+                type="button"
+                disabled={loading}
+                onClick={() => submitLogin(acc.email, acc.password)}
+                className="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-sky-50 hover:border-sky-300 text-[11px] font-bold text-slate-700 hover:text-sky-700 active:scale-95 transition-all cursor-pointer"
+              >
+                {acc.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <p className="text-center text-xs text-slate-500">
+          Belum punya akun?{" "}
+          <Link href="/register" className="font-bold text-sky-600 hover:underline">
+            Daftar Sekarang
+          </Link>
+        </p>
       </div>
     </div>
   );
