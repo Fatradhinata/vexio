@@ -1,6 +1,6 @@
 export type UserRole = "CUSTOMER" | "VENDOR" | "SUPER_ADMIN";
 
-export type OrderStatus = "PENDING" | "PROCESSING" | "COMPLETED" | "CANCELLED";
+export type OrderStatus = "PENDING" | "PROCESSING" | "SHIPPED" | "COMPLETED" | "CANCELLED";
 
 export type PaymentStatus = "UNPAID" | "WAITING_VERIFICATION" | "PAID";
 
