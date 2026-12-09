@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Search, MapPin, ShieldCheck, X, CheckCircle2, ArrowRight, MessageCircle } from "lucide-react";
+import { Search, MapPin, X, CheckCircle2, ArrowRight, MessageCircle } from "lucide-react";
 import { useVexio } from "@/lib/vexio-store";
 import { buildWhatsAppUrl, formatRupiah } from "@/lib/format";
 import type { Invoice, Order, Product } from "@/types/vexio";
@@ -272,17 +272,11 @@ export default function CatalogSection() {
                       )}
 
                       {vendor && (
-                        <div className="absolute bottom-4 left-4 right-4 z-10 flex items-center justify-between gap-2">
+                        <div className="absolute bottom-4 left-4 right-4 z-10 flex items-center gap-2">
                           <span className="inline-flex items-center gap-1.5 bg-terra-black/85 backdrop-blur-md text-white px-3.5 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wider truncate">
                             <MapPin size={11} className="text-terra-blue shrink-0" />
                             {vendor.city}
                           </span>
-                          {vendor.is_verified && (
-                            <span className="inline-flex items-center gap-1 bg-white/90 backdrop-blur-md text-emerald-700 px-3 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wider shrink-0">
-                              <ShieldCheck size={12} />
-                              Verified
-                            </span>
-                          )}
                         </div>
                       )}
 
