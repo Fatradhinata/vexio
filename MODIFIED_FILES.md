@@ -27,3 +27,20 @@
 - `src/app/dashboard/page.tsx` - Tampilkan view khusus `Ringkasan Pesanan Saya` untuk role `CUSTOMER` tanpa menampilkan laba bersih/kas toko.
 - `src/components/storefront/CatalogSection.tsx` - Modal checkout mengarahkan ke `/login` jika belum login dan mengisi nama pemesan dari `authUser.name`.
 - `TODO.md` - Tandai seluruh item Fase 2 selesai.
+
+---
+
+# Modified Files (Fase 3: Kelengkapan Fitur Vendor & Super Admin)
+
+## File Baru
+- `src/app/api/categories/route.ts` - `POST` tambah kategori global (auto-slug) dan `DELETE` hapus kategori.
+- `src/app/dashboard/profile/page.tsx` - Halaman `Profil Konveksi` untuk Vendor mengubah nama usaha, provinsi, kota, alamat, rekening, dan deskripsi.
+
+## File Diubah
+- `src/app/api/products/route.ts` - Tambah handler `PUT` untuk edit data produk katalog.
+- `src/app/api/convections/route.ts` - Tambah handler `PUT` untuk update profil konveksi Vendor.
+- `src/lib/vexio-store.tsx` - Tambah `updateProduct`, `updateConvectionProfile`, `addCategory`, dan `deleteCategory`.
+- `src/components/dashboard/DashboardShell.tsx` - Tambah menu `Profil Konveksi` (`/dashboard/profile`) untuk role `VENDOR`.
+- `src/app/dashboard/catalog/page.tsx` - Tambah tombol & modal `Edit Produk`.
+- `src/app/dashboard/admin/page.tsx` - Tambah section `Kelola Kategori Global` untuk Super Admin.
+- `TODO.md` - Tandai seluruh item Fase 3 selesai.
