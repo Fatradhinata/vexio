@@ -2,11 +2,15 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Check } from "lucide-react";
 
 export default function FooterSection() {
+  const pathname = usePathname();
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
+
+  const transitionBg = pathname === "/" ? "bg-terra-blue" : "bg-white";
 
   const handleSubscribe = (e: React.FormEvent) => {
     e.preventDefault();
@@ -19,8 +23,10 @@ export default function FooterSection() {
       id="contact"
       className="relative w-full bg-terra-black text-white pt-24 md:pt-32 pb-10 md:pb-12 overflow-hidden scroll-mt-20"
     >
-      {/* SVG Curve Divider (U-Shape Layering from ClosingSection bg-terra-blue) */}
-      <div className="absolute top-0 left-0 w-full h-[40px] sm:h-[60px] md:h-[120px] pointer-events-none overflow-hidden z-20 bg-terra-blue">
+      {/* SVG Curve Divider (U-Shape Layering matching preceding section) */}
+      <div
+        className={`absolute top-0 left-0 w-full h-[40px] sm:h-[60px] md:h-[120px] pointer-events-none overflow-hidden z-20 ${transitionBg}`}
+      >
         <svg
           className="absolute bottom-0 w-full h-full"
           xmlns="http://www.w3.org/2000/svg"
@@ -138,7 +144,7 @@ export default function FooterSection() {
               Admin Panel
             </Link>
           </div>
-          <span>Vexio Indonesia • Next.js + Supabase PostgreSQL</span>
+          <span>&copy; 2026 Vexio Indonesia. All rights reserved.</span>
         </div>
       </div>
     </footer>
