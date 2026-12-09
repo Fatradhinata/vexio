@@ -22,7 +22,6 @@ export default function RegisterPage() {
   const [province, setProvince] = useState("");
   const [city, setCity] = useState("");
   const [address, setAddress] = useState("");
-  const [bankAccount, setBankAccount] = useState("");
   const [description, setDescription] = useState("");
 
   const [error, setError] = useState("");
@@ -46,7 +45,6 @@ export default function RegisterPage() {
           province,
           city,
           address,
-          bank_account: bankAccount,
           description,
         }),
       });
@@ -254,20 +252,6 @@ export default function RegisterPage() {
                   required
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-semibold focus:ring-2 focus:ring-sky-400 outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
-                  Nomor Rekening Pembayaran
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={bankAccount}
-                  onChange={(e) => setBankAccount(e.target.value)}
-                  placeholder="BCA 1234567890 a.n. Nama Pemilik"
                   className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-semibold focus:ring-2 focus:ring-sky-400 outline-none"
                 />
               </div>
