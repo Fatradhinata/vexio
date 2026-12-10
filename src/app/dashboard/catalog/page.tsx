@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { motion } from "framer-motion";
-import { Plus, Trash2, Eye, EyeOff, X, Package, CheckCircle2, Layers, Pencil } from "lucide-react";
+import { Plus, Trash2, Eye, EyeOff, X, Package, CheckCircle2, Layers, Pencil, Upload, Loader2, Image as ImageIcon } from "lucide-react";
 import { useVexio } from "@/lib/vexio-store";
 import { formatRupiah } from "@/lib/format";
 import { PageHeaderBanner } from "@/components/ui/PageHeaderBanner";
@@ -39,6 +39,10 @@ export default function VendorCatalogPage() {
   const [minOrder, setMinOrder] = useState(12);
   const [description, setDescription] = useState("");
   const [imageUrl, setImageUrl] = useState(IMAGE_PRESETS[0].url);
+  const [isUploading, setIsUploading] = useState(false);
+  const [uploadError, setUploadError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const visibleProducts =
     currentRole === "VENDOR"
@@ -55,6 +59,7 @@ export default function VendorCatalogPage() {
     setMinOrder(12);
     setDescription("");
     setImageUrl(IMAGE_PRESETS[0].url);
+    setUploadError("");
     setIsModalOpen(true);
   };
 
@@ -66,27 +71,61 @@ export default function VendorCatalogPage() {
     setMinOrder(prod.min_order);
     setDescription(prod.description);
     setImageUrl(prod.image_url);
+    setUploadError("");
     setIsModalOpen(true);
+  };
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadError("");
+    setIsUploading(true);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      const res = await fetch("/api/upload", {
+        method: "POST",
+        body: formData,
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setUploadError(data.error || "Gagal mengupload foto");
+        return;
+      }
+      if (data.url) {
+        setImageUrl(data.url);
+      }
+    } catch {
+      setUploadError("Terjadi kesalahan jaringan saat upload foto");
+    } finally {
+      setIsUploading(false);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) return;
-    const payload = {
-      name: name.trim(),
-      category_id: categoryId,
-      price: Number(price),
-      min_order: Number(minOrder),
-      description: description.trim() || "Produk konveksi custom berkualitas.",
-      image_url: imageUrl,
-    };
+    if (!name.trim() || isUploading || isSubmitting) return;
+    setIsSubmitting(true);
+    try {
+      const payload = {
+        name: name.trim(),
+        category_id: categoryId || categories[0]?.id || "cat-1",
+        price: Number(price),
+        min_order: Number(minOrder),
+        description: description.trim() || "Produk konveksi custom berkualitas.",
+        image_url: imageUrl,
+      };
 
-    if (editingId) {
-      await updateProduct(editingId, payload);
-    } else {
-      await addProduct(payload);
+      if (editingId) {
+        await updateProduct(editingId, payload);
+      } else {
+        await addProduct(payload);
+      }
+      setIsModalOpen(false);
+    } finally {
+      setIsSubmitting(false);
     }
-    setIsModalOpen(false);
   };
 
   return (
@@ -302,19 +341,61 @@ export default function VendorCatalogPage() {
 
               <div>
                 <label className="block text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-1.5">
-                  Foto Preset
+                  Foto Produk
                 </label>
-                <select
-                  value={imageUrl}
-                  onChange={(e) => setImageUrl(e.target.value)}
-                  className="w-full px-3 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-semibold outline-none"
-                >
-                  {IMAGE_PRESETS.map((img) => (
-                    <option key={img.url} value={img.url}>
-                      {img.label}
-                    </option>
-                  ))}
-                </select>
+                <div className="flex items-start gap-3">
+                  <div className="w-20 h-20 rounded-xl border border-slate-200 bg-slate-50 overflow-hidden shrink-0 flex items-center justify-center">
+                    {imageUrl ? (
+                      <img src={imageUrl} alt="Preview" className="w-full h-full object-cover" />
+                    ) : (
+                      <ImageIcon className="w-6 h-6 text-slate-300" />
+                    )}
+                  </div>
+                  <div className="flex-1 space-y-2">
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
+                      onChange={handleFileUpload}
+                      className="hidden"
+                    />
+                    <button
+                      type="button"
+                      disabled={isUploading}
+                      onClick={() => fileInputRef.current?.click()}
+                      className="w-full inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-dashed border-sky-400 bg-sky-50/70 hover:bg-sky-100 text-xs font-extrabold text-sky-700 transition-colors cursor-pointer disabled:opacity-60"
+                    >
+                      {isUploading ? (
+                        <>
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                          Mengupload Foto...
+                        </>
+                      ) : (
+                        <>
+                          <Upload className="w-4 h-4" />
+                          Upload Foto dari Perangkat (Max 5MB)
+                        </>
+                      )}
+                    </button>
+                    <select
+                      value={IMAGE_PRESETS.some((p) => p.url === imageUrl) ? imageUrl : ""}
+                      onChange={(e) => {
+                        if (e.target.value) setImageUrl(e.target.value);
+                      }}
+                      className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-600 outline-none"
+                    >
+                      <option value="">-- Atau pilih foto preset bawaan --</option>
+                      {IMAGE_PRESETS.map((img) => (
+                        <option key={img.url} value={img.url}>
+                          Preset: {img.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+                {uploadError && (
+                  <p className="mt-1.5 text-xs font-bold text-rose-600">{uploadError}</p>
+                )}
               </div>
 
               <div>
@@ -332,9 +413,10 @@ export default function VendorCatalogPage() {
 
               <button
                 type="submit"
-                className="w-full bg-[#1A1A1A] text-[#BDE0FF] py-3.5 rounded-xl text-xs font-extrabold uppercase tracking-widest hover:bg-[#57B0FF] hover:text-white active:scale-95 transition-all cursor-pointer shadow-lg"
+                disabled={isUploading || isSubmitting}
+                className="w-full bg-[#1A1A1A] text-[#BDE0FF] py-3.5 rounded-xl text-xs font-extrabold uppercase tracking-widest hover:bg-[#57B0FF] hover:text-white active:scale-95 transition-all cursor-pointer shadow-lg disabled:opacity-60"
               >
-                {editingId ? "Simpan Perubahan" : "Simpan ke Katalog"}
+                {isSubmitting ? "Menyimpan..." : editingId ? "Simpan Perubahan" : "Simpan ke Katalog"}
               </button>
             </form>
           </div>
