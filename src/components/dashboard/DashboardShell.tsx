@@ -10,6 +10,7 @@ import {
   Wallet,
   ShieldCheck,
   Store,
+  Users,
   Menu,
   X,
   ExternalLink,
@@ -46,7 +47,7 @@ const NAV_ITEMS = [
     href: "/dashboard/finance",
     icon: Wallet,
     section: "KEUANGAN",
-    roles: ["VENDOR", "SUPER_ADMIN"] as UserRole[],
+    roles: ["VENDOR"] as UserRole[],
   },
   {
     label: "Profil Konveksi",
@@ -54,6 +55,13 @@ const NAV_ITEMS = [
     icon: Store,
     section: "PENGATURAN",
     roles: ["VENDOR"] as UserRole[],
+  },
+  {
+    label: "Detail User",
+    href: "/dashboard/users",
+    icon: Users,
+    section: "PLATFORM",
+    roles: ["SUPER_ADMIN"] as UserRole[],
   },
   {
     label: "Moderasi Vendor",
