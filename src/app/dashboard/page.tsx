@@ -11,16 +11,20 @@ import {
   Receipt,
   Clock,
   ShieldCheck,
+  Users,
+  Store,
+  Layers,
 } from "lucide-react";
 import { useVexio } from "@/lib/vexio-store";
 import { formatDateShort, formatRupiah } from "@/lib/format";
 
 export default function DashboardOverviewPage() {
-  const {
+    const {
     authUser,
     currentRole,
     activeConvectionId,
     convections,
+    categories,
     products,
     orders,
     invoices,
@@ -162,6 +166,221 @@ export default function DashboardOverviewPage() {
                 Belum ada pesanan. Silakan pilih produk dari katalog untuk membuat pesanan pertama.
               </div>
             )}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (currentRole === "SUPER_ADMIN") {
+    const verifiedVendors = convections.filter((c) => c.is_verified).length;
+    const activeProductsCount = products.filter((p) => p.is_active).length;
+    const processingOrdersCount = orders.filter((o) => o.status === "PROCESSING").length;
+
+    const adminActions = [
+      { href: "/dashboard/users", label: "Detail User", icon: Users },
+      { href: "/dashboard/catalog", label: "Semua Katalog", icon: Package },
+      { href: "/dashboard/admin", label: "Moderasi Vendor", icon: ShieldCheck },
+      { href: "/dashboard/orders", label: "Semua Pesanan", icon: FileText },
+    ];
+
+    return (
+      <div className="space-y-8 pb-10">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="text-2xl font-bold tracking-tight text-slate-900">
+              Pusat Kendali Developer &amp; Super Admin
+            </h2>
+            <p className="text-slate-500 text-sm mt-1">
+              Halo <span className="font-bold text-sky-600">{displayName}</span>, pantau seluruh
+              pengguna, mitra konveksi, katalog produk, dan aktivitas pesanan platform Vexio.
+            </p>
+          </div>
+          <span className="px-3.5 py-2 rounded-xl bg-slate-900 text-[#BDE0FF] text-xs font-extrabold uppercase tracking-wider w-fit">
+            SUPER ADMIN
+          </span>
+        </div>
+
+        <div className="flex flex-wrap gap-3">
+          {adminActions.map((action) => (
+            <Link
+              key={action.href}
+              href={action.href}
+              className="inline-flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-700 shadow-xs hover:border-sky-300 hover:text-sky-600 hover:shadow-md transition-all"
+            >
+              <action.icon className="h-4 w-4" />
+              <span>{action.label}</span>
+            </Link>
+          ))}
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <Link
+            href="/dashboard/admin"
+            className="group bg-white border border-slate-100 rounded-2xl p-6 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] hover:shadow-md hover:border-sky-200 transition-all"
+          >
+            <div className="flex justify-between items-start mb-4">
+              <div className="p-3 rounded-xl bg-sky-50 text-sky-600">
+                <Store className="h-6 w-6" />
+              </div>
+              <span className="text-[10px] font-bold text-slate-400 bg-slate-50 px-2 py-1 rounded">
+                MITRA VENDOR
+              </span>
+            </div>
+            <p className="text-xs font-medium text-slate-500">Total Konveksi</p>
+            <h4 className="text-2xl font-extrabold text-slate-900 mt-1 tabular-nums">
+              {convections.length} Mitra
+            </h4>
+            <p className="text-xs font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded w-fit mt-2">
+              {verifiedVendors} Terverifikasi
+            </p>
+          </Link>
+
+          <Link
+            href="/dashboard/catalog"
+            className="group bg-white border border-slate-100 rounded-2xl p-6 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] hover:shadow-md hover:border-sky-200 transition-all"
+          >
+            <div className="flex justify-between items-start mb-4">
+              <div className="p-3 rounded-xl bg-sky-50 text-sky-600">
+                <Package className="h-6 w-6" />
+              </div>
+              <span className="text-[10px] font-bold text-slate-400 bg-slate-50 px-2 py-1 rounded">
+                SEMUA KATALOG
+              </span>
+            </div>
+            <p className="text-xs font-medium text-slate-500">Total Produk Katalog</p>
+            <h4 className="text-2xl font-extrabold text-slate-900 mt-1 tabular-nums">
+              {products.length} Produk
+            </h4>
+            <p className="text-xs font-semibold text-sky-600 bg-sky-50 px-2 py-0.5 rounded w-fit mt-2">
+              {activeProductsCount} Aktif di Marketplace
+            </p>
+          </Link>
+
+          <Link
+            href="/dashboard/orders"
+            className="group bg-white border border-slate-100 rounded-2xl p-6 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] hover:shadow-md hover:border-blue-200 transition-all"
+          >
+            <div className="flex justify-between items-start mb-4">
+              <div className="p-3 rounded-xl bg-blue-50 text-blue-600">
+                <FileText className="h-6 w-6" />
+              </div>
+              <span className="text-[10px] font-bold text-slate-400 bg-slate-50 px-2 py-1 rounded">
+                AKTIVITAS ORDER
+              </span>
+            </div>
+            <p className="text-xs font-medium text-slate-500">Total Pesanan</p>
+            <h4 className="text-2xl font-extrabold text-slate-900 mt-1 tabular-nums">
+              {orders.length} Order
+            </h4>
+            <p className="text-xs font-semibold text-blue-600 bg-blue-50 px-2 py-0.5 rounded w-fit mt-2">
+              {processingOrdersCount} Sedang Diproses
+            </p>
+          </Link>
+
+          <Link
+            href="/dashboard/users"
+            className="group bg-white border border-slate-100 rounded-2xl p-6 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] hover:shadow-md hover:border-slate-300 transition-all"
+          >
+            <div className="flex justify-between items-start mb-4">
+              <div className="p-3 rounded-xl bg-slate-100 text-slate-700">
+                <Layers className="h-6 w-6" />
+              </div>
+              <span className="text-[10px] font-bold text-slate-400 bg-slate-50 px-2 py-1 rounded">
+                KATEGORI &amp; USER
+              </span>
+            </div>
+            <p className="text-xs font-medium text-slate-500">Kategori Global</p>
+            <h4 className="text-2xl font-extrabold text-slate-900 mt-1 tabular-nums">
+              {categories.length} Kategori
+            </h4>
+            <p className="text-xs font-semibold text-slate-600 bg-slate-100 px-2 py-0.5 rounded w-fit mt-2">
+              Lihat Detail Akun User
+            </p>
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+            <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+              <div>
+                <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider">
+                  Pesanan Terbaru Platform
+                </h3>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Ringkasan status pesanan lintas konveksi se-Indonesia.
+                </p>
+              </div>
+              <Link href="/dashboard/orders" className="text-xs font-bold text-sky-600 hover:underline">
+                Lihat Semua
+              </Link>
+            </div>
+            <div className="divide-y divide-slate-100">
+              {orders.slice(0, 5).map((ord) => {
+                const vendor = convections.find((c) => c.id === ord.convection_id);
+                return (
+                  <div
+                    key={ord.id}
+                    className="px-6 py-4 flex items-center justify-between gap-3 hover:bg-slate-50/70 transition-colors"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="font-bold text-sm text-slate-900">{ord.order_code}</span>
+                        <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-sky-50 text-sky-700 border border-sky-200">
+                          {ord.status}
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate-500 mt-1 truncate">
+                        {ord.customer_name} • {vendor?.shop_name || "Vendor"}
+                      </p>
+                    </div>
+                    <span className="text-xs font-semibold text-slate-500 shrink-0">
+                      {formatDateShort(ord.created_at)}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+            <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+              <div>
+                <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider">
+                  Mitra Konveksi Terdaftar
+                </h3>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Status verifikasi mitra dari berbagai daerah.
+                </p>
+              </div>
+              <Link href="/dashboard/admin" className="text-xs font-bold text-sky-600 hover:underline">
+                Moderasi
+              </Link>
+            </div>
+            <div className="divide-y divide-slate-100">
+              {convections.slice(0, 5).map((c) => (
+                <div
+                  key={c.id}
+                  className="px-6 py-4 flex items-center justify-between gap-3 hover:bg-slate-50/70 transition-colors"
+                >
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold text-slate-900 truncate">{c.shop_name}</p>
+                    <p className="text-xs text-slate-500 truncate mt-0.5">
+                      {c.city}, {c.province}
+                    </p>
+                  </div>
+                  <span
+                    className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase border shrink-0 ${
+                      c.is_verified
+                        ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                        : "bg-amber-50 text-amber-700 border-amber-200"
+                    }`}
+                  >
+                    {c.is_verified ? "Aktif" : "Pending"}
+                  </span>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </div>
