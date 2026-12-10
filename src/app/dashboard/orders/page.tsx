@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { motion } from "framer-motion";
-import { CheckCircle2, Upload, FileText, Clock, CheckCheck, AlertCircle } from "lucide-react";
+import { CheckCircle2, Upload, FileText, Clock, CheckCheck, AlertCircle, ExternalLink, Loader2 } from "lucide-react";
 import { useVexio } from "@/lib/vexio-store";
 import { formatDateShort, formatRupiah } from "@/lib/format";
 import { PageHeaderBanner } from "@/components/ui/PageHeaderBanner";
@@ -23,6 +23,45 @@ export default function OrdersAndInvoicesPage() {
   } = useVexio();
 
   const [paymentTab, setPaymentTab] = useState<"ALL" | PaymentStatus>("ALL");
+  const [uploadingInvoiceId, setUploadingInvoiceId] = useState<string | null>(null);
+  const [uploadError, setUploadError] = useState("");
+  const proofInputRef = useRef<HTMLInputElement | null>(null);
+  const pendingInvoiceIdRef = useRef<string | null>(null);
+
+  const handleProofPick = (invoiceId: string) => {
+    setUploadError("");
+    pendingInvoiceIdRef.current = invoiceId;
+    proofInputRef.current?.click();
+  };
+
+  const handleProofFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    const invoiceId = pendingInvoiceIdRef.current;
+    if (!file || !invoiceId) return;
+
+    setUploadingInvoiceId(invoiceId);
+    setUploadError("");
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      const res = await fetch("/api/upload", {
+        method: "POST",
+        body: formData,
+      });
+      const data = await res.json();
+      if (!res.ok || !data.url) {
+        setUploadError(data.error || "Gagal mengupload bukti pembayaran.");
+        return;
+      }
+      await uploadPaymentProof(invoiceId, data.url);
+    } catch {
+      setUploadError("Terjadi kesalahan jaringan saat upload bukti pembayaran.");
+    } finally {
+      setUploadingInvoiceId(null);
+      pendingInvoiceIdRef.current = null;
+      if (proofInputRef.current) proofInputRef.current.value = "";
+    }
+  };
 
   const scopedOrders =
     currentRole === "VENDOR"
@@ -75,13 +114,29 @@ export default function OrdersAndInvoicesPage() {
 
   return (
     <div className="space-y-5 pb-10">
+      <input
+        ref={proofInputRef}
+        type="file"
+        accept="image/jpeg,image/png,image/webp,image/gif"
+        onChange={handleProofFileChange}
+        className="hidden"
+      />
       <PageHeaderBanner
         icon={FileText}
-        title="Pesanan & Invoice Otomatis"
+        title={currentRole === "SUPER_ADMIN" ? "Monitoring Pesanan Platform" : "Pesanan & Invoice Otomatis"}
         badgeText={`${scopedOrders.length} Total`}
-        description="Setiap pesanan dari katalog otomatis menerbitkan invoice. Verifikasi pelunasan langsung mencatat pemasukan ke pembukuan vendor."
+        description={
+          currentRole === "SUPER_ADMIN"
+            ? "Pantau seluruh pesanan lintas konveksi se-Indonesia tanpa data keuangan vendor."
+            : "Setiap pesanan dari katalog otomatis menerbitkan invoice. Verifikasi pelunasan langsung mencatat pemasukan ke pembukuan vendor."
+        }
         variant="terra"
       />
+      {uploadError && (
+        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-bold text-rose-700">
+          {uploadError}
+        </div>
+      )}
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <StatsCard
@@ -183,14 +238,16 @@ export default function OrdersAndInvoicesPage() {
                     </p>
                   </div>
 
-                  <div className="text-left lg:text-right">
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
-                      Total Tagihan
-                    </p>
-                    <p className="font-black text-xl text-slate-900 tabular-nums">
-                      {formatRupiah(order.total_amount)}
-                    </p>
-                  </div>
+                  {currentRole !== "SUPER_ADMIN" && (
+                    <div className="text-left lg:text-right">
+                      <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
+                        Total Tagihan
+                      </p>
+                      <p className="font-black text-xl text-slate-900 tabular-nums">
+                        {formatRupiah(order.total_amount)}
+                      </p>
+                    </div>
+                  )}
                 </div>
 
                 <div className="space-y-2">
@@ -202,13 +259,15 @@ export default function OrdersAndInvoicesPage() {
                       <div>
                         <p className="font-extrabold text-slate-900">{item.product_name}</p>
                         <p className="text-xs font-semibold text-slate-500">
-                          Ukuran: {item.size_detail} • {item.quantity} pcs x{" "}
-                          {formatRupiah(item.unit_price)}
+                          Ukuran: {item.size_detail} • {item.quantity} pcs
+                          {currentRole !== "SUPER_ADMIN" ? ` x ${formatRupiah(item.unit_price)}` : ""}
                         </p>
                       </div>
-                      <span className="font-black text-slate-900 tabular-nums">
-                        {formatRupiah(item.subtotal)}
-                      </span>
+                      {currentRole !== "SUPER_ADMIN" && (
+                        <span className="font-black text-slate-900 tabular-nums">
+                          {formatRupiah(item.subtotal)}
+                        </span>
+                      )}
                     </div>
                   ))}
                   {order.notes && (
@@ -238,18 +297,40 @@ export default function OrdersAndInvoicesPage() {
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
-                      {invoice.payment_status === "UNPAID" && (
+                      {invoice.payment_proof_url && currentRole !== "SUPER_ADMIN" && (
+                        <a
+                          href={invoice.payment_proof_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-bold hover:border-sky-300 hover:text-sky-600 transition-colors"
+                        >
+                          <ExternalLink className="w-3.5 h-3.5" />
+                          Lihat Bukti Bayar
+                        </a>
+                      )}
+
+                      {invoice.payment_status === "UNPAID" && currentRole === "CUSTOMER" && (
                         <button
                           type="button"
-                          onClick={() => uploadPaymentProof(invoice.id)}
-                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#BDE0FF] text-[#1A1A1A] text-xs font-extrabold uppercase tracking-wider hover:bg-[#57B0FF] hover:text-white active:scale-95 transition-all cursor-pointer"
+                          disabled={uploadingInvoiceId === invoice.id}
+                          onClick={() => handleProofPick(invoice.id)}
+                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#BDE0FF] text-[#1A1A1A] text-xs font-extrabold uppercase tracking-wider hover:bg-[#57B0FF] hover:text-white active:scale-95 transition-all cursor-pointer disabled:opacity-60"
                         >
-                          <Upload className="w-3.5 h-3.5" />
-                          Upload Bukti Bayar
+                          {uploadingInvoiceId === invoice.id ? (
+                            <>
+                              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                              Mengupload...
+                            </>
+                          ) : (
+                            <>
+                              <Upload className="w-3.5 h-3.5" />
+                              Upload Bukti Bayar
+                            </>
+                          )}
                         </button>
                       )}
 
-                      {(currentRole === "VENDOR" || currentRole === "SUPER_ADMIN") &&
+                      {currentRole === "VENDOR" &&
                         invoice.payment_status !== "PAID" && (
                           <button
                             type="button"
