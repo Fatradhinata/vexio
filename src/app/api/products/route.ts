@@ -1,16 +1,20 @@
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase-admin";
+import { getServerSession } from "@/lib/session";
 
 export async function POST(req: Request) {
   if (!supabaseAdmin) {
     return NextResponse.json({ error: "Supabase not configured" }, { status: 503 });
   }
 
+  const session = await getServerSession();
   const body = await req.json();
+  const convectionId = body.convection_id || session?.convectionId;
+
   const { data, error } = await supabaseAdmin
     .from("products")
     .insert({
-      convection_id: body.convection_id,
+      convection_id: convectionId,
       category_id: body.category_id,
       name: body.name,
       description: body.description,
