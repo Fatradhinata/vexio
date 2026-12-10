@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
 import { Plus, Trash2, Eye, EyeOff, X, Package, CheckCircle2, Layers, Pencil, Upload, Loader2, Image as ImageIcon } from "lucide-react";
 import { useVexio } from "@/lib/vexio-store";
@@ -75,9 +75,7 @@ export default function VendorCatalogPage() {
     setIsModalOpen(true);
   };
 
-  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const uploadImageFile = useCallback(async (file: File) => {
     setUploadError("");
     setIsUploading(true);
     try {
@@ -101,7 +99,36 @@ export default function VendorCatalogPage() {
       setIsUploading(false);
       if (fileInputRef.current) fileInputRef.current.value = "";
     }
+  }, []);
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    await uploadImageFile(file);
   };
+
+  useEffect(() => {
+    if (!isModalOpen) return;
+
+    const handlePaste = (e: ClipboardEvent) => {
+      const items = e.clipboardData?.items;
+      if (!items) return;
+
+      for (const item of Array.from(items)) {
+        if (item.type.startsWith("image/")) {
+          const file = item.getAsFile();
+          if (file) {
+            e.preventDefault();
+            void uploadImageFile(file);
+            return;
+          }
+        }
+      }
+    };
+
+    window.addEventListener("paste", handlePaste);
+    return () => window.removeEventListener("paste", handlePaste);
+  }, [isModalOpen, uploadImageFile]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -373,7 +400,7 @@ export default function VendorCatalogPage() {
                       ) : (
                         <>
                           <Upload className="w-4 h-4" />
-                          Upload Foto dari Perangkat (Max 5MB)
+                          Upload / Paste Foto (Ctrl+V, Max 5MB)
                         </>
                       )}
                     </button>
