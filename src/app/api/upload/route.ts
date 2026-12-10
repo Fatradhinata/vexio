@@ -1,88 +1,151 @@
 import { NextResponse } from "next/server";
-import { supabaseAdmin } from "@/lib/supabase-admin";
+import { mkdir, writeFile } from "fs/promises";
+import path from "path";
+import crypto from "crypto";
 import { getServerSession } from "@/lib/session";
 
-const BUCKET_NAME = "product-images";
-const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
-const ALLOWED_MIME_TYPES = new Set([
-  "image/jpeg",
-  "image/jpg",
-  "image/png",
-  "image/webp",
-  "image/gif",
-  "image/avif",
-]);
+const ALLOWED_TYPES: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/jpg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+  "image/gif": "gif",
+};
 
-async function ensureBucketExists() {
-  if (!supabaseAdmin) return;
-  const { data: buckets } = await supabaseAdmin.storage.listBuckets();
-  const exists = buckets?.some((b) => b.name === BUCKET_NAME);
-  if (!exists) {
-    await supabaseAdmin.storage.createBucket(BUCKET_NAME, {
-      public: true,
-      fileSizeLimit: MAX_FILE_SIZE,
-      allowedMimeTypes: Array.from(ALLOWED_MIME_TYPES),
-    });
+const MAX_BYTES = 5 * 1024 * 1024;
+
+function getCloudinaryConfig(): {
+  cloudName: string;
+  apiKey: string;
+  apiSecret: string;
+} | null {
+  const url = process.env.CLOUDINARY_URL;
+  if (url) {
+    const match = url.match(/^cloudinary:\/\/([^:]+):([^@]+)@(.+)$/);
+    if (match) {
+      return {
+        apiKey: match[1],
+        apiSecret: match[2],
+        cloudName: match[3],
+      };
+    }
   }
+
+  const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
+  const apiKey = process.env.CLOUDINARY_API_KEY;
+  const apiSecret = process.env.CLOUDINARY_API_SECRET;
+  if (cloudName && apiKey && apiSecret) {
+    return { cloudName, apiKey, apiSecret };
+  }
+
+  return null;
 }
 
-export async function POST(req: Request) {
-  if (!supabaseAdmin) {
-    return NextResponse.json({ error: "Supabase Storage belum terkonfigurasi" }, { status: 503 });
+async function uploadToCloudinary(
+  buffer: Buffer,
+  mimeType: string,
+  config: { cloudName: string; apiKey: string; apiSecret: string },
+): Promise<string> {
+  const timestamp = Math.floor(Date.now() / 1000);
+  const folder = "vexio";
+  const signaturePayload = `folder=${folder}&timestamp=${timestamp}${config.apiSecret}`;
+  const signature = crypto
+    .createHash("sha1")
+    .update(signaturePayload)
+    .digest("hex");
+
+  const dataUri = `data:${mimeType};base64,${buffer.toString("base64")}`;
+  const form = new FormData();
+  form.append("file", dataUri);
+  form.append("api_key", config.apiKey);
+  form.append("timestamp", String(timestamp));
+  form.append("folder", folder);
+  form.append("signature", signature);
+
+  const res = await fetch(
+    `https://api.cloudinary.com/v1_1/${config.cloudName}/image/upload`,
+    {
+      method: "POST",
+      body: form,
+    },
+  );
+
+  const data = await res.json();
+  if (!res.ok || !data.secure_url) {
+    throw new Error(data.error?.message || "Cloudinary upload failed.");
   }
 
+  return data.secure_url as string;
+}
+
+export async function POST(request: Request) {
   const session = await getServerSession();
   if (!session) {
-    return NextResponse.json({ error: "Silakan login terlebih dahulu untuk upload foto" }, { status: 401 });
+    return NextResponse.json(
+      { error: "Silakan login terlebih dahulu untuk upload foto." },
+      { status: 401 },
+    );
   }
 
   try {
-    const formData = await req.formData();
+    const formData = await request.formData();
     const file = formData.get("file");
 
-    if (!(file instanceof File)) {
-      return NextResponse.json({ error: "File gambar tidak ditemukan" }, { status: 400 });
-    }
-
-    if (!ALLOWED_MIME_TYPES.has(file.type)) {
+    if (!file || !(file instanceof File)) {
       return NextResponse.json(
-        { error: "Format file tidak didukung. Gunakan JPG, PNG, WEBP, GIF, atau AVIF." },
-        { status: 400 }
+        { error: "File gambar tidak ditemukan." },
+        { status: 400 },
       );
     }
 
-    if (file.size > MAX_FILE_SIZE) {
+    const ext = ALLOWED_TYPES[file.type];
+    if (!ext) {
       return NextResponse.json(
-        { error: "Ukuran foto maksimal 5 MB." },
-        { status: 400 }
+        { error: "Format gambar tidak didukung. Gunakan JPG, PNG, WEBP, atau GIF." },
+        { status: 400 },
       );
     }
 
-    await ensureBucketExists();
-
-    const ext = file.name.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g, "") || "webp";
-    const filePath = `products/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-    const arrayBuffer = await file.arrayBuffer();
-    const buffer = Buffer.from(arrayBuffer);
-
-    const { error: uploadError } = await supabaseAdmin.storage
-      .from(BUCKET_NAME)
-      .upload(filePath, buffer, {
-        contentType: file.type,
-        upsert: false,
-      });
-
-    if (uploadError) {
-      return NextResponse.json({ error: uploadError.message }, { status: 400 });
+    if (file.size > MAX_BYTES) {
+      return NextResponse.json(
+        { error: "Ukuran gambar maksimal 5MB." },
+        { status: 400 },
+      );
     }
 
-    const { data: publicData } = supabaseAdmin.storage
-      .from(BUCKET_NAME)
-      .getPublicUrl(filePath);
+    const buffer = Buffer.from(await file.arrayBuffer());
+    const cloudinaryConfig = getCloudinaryConfig();
 
-    return NextResponse.json({ url: publicData.publicUrl }, { status: 201 });
-  } catch (err) {
-    const message = err instanceof Error ? err.message : "Gagal mengupload foto";
-    return NextResponse.json({ error: message }, { status: 500 });
+    if (cloudinaryConfig) {
+      const secureUrl = await uploadToCloudinary(
+        buffer,
+        file.type,
+        cloudinaryConfig,
+      );
+      return NextResponse.json({ url: secureUrl }, { status: 201 });
+    }
+
+    // Fallback lokal jika env Cloudinary belum diset
+    try {
+      const uploadDir = path.join(process.cwd(), "public", "uploads");
+      await mkdir(uploadDir, { recursive: true });
+      const filename = `${Date.now()}-${crypto.randomBytes(4).toString("hex")}.${ext}`;
+      await writeFile(path.join(uploadDir, filename), buffer);
+      return NextResponse.json({ url: `/uploads/${filename}` }, { status: 201 });
+    } catch {
+      const dataUrl = `data:${file.type};base64,${buffer.toString("base64")}`;
+      return NextResponse.json({ url: dataUrl }, { status: 201 });
+    }
+  } catch (error) {
+    console.error("POST /api/upload error:", error);
+    return NextResponse.json(
+      {
+        error:
+          error instanceof Error
+            ? error.message
+            : "Gagal mengunggah gambar.",
+      },
+      { status: 500 },
+    );
   }
 }
