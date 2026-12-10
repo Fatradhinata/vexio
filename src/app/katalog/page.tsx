@@ -577,7 +577,7 @@ export default function KatalogMarketplacePage() {
 
                 <div className="rounded-2xl bg-terra-blue/35 border border-terra-black/10 p-4 flex items-center justify-between">
                   <span className="text-xs font-bold uppercase tracking-wider text-terra-black/75">
-                    Estimasi Total Invoice
+                    Estimasi Total Pesanan
                   </span>
                   <span className="font-display font-black text-lg text-terra-black">
                     {formatRupiah(
@@ -590,7 +590,7 @@ export default function KatalogMarketplacePage() {
                   type="submit"
                   className="w-full bg-terra-black text-white py-3.5 rounded-full text-xs font-bold uppercase tracking-widest hover:bg-terra-blue hover:text-terra-black border border-terra-black transition-colors cursor-pointer"
                 >
-                  Buat Pesanan &amp; Generate Invoice
+                  Buat Pesanan
                 </button>
               </form>
             )}
