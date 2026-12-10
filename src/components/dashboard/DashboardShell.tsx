@@ -86,7 +86,6 @@ export default function DashboardShell({ children }: { children: React.ReactNode
     dbConnected,
     convections,
     activeConvectionId,
-    setActiveConvectionId,
   } = useVexio();
 
   if (authLoaded && !authUser) {
@@ -317,21 +316,6 @@ export default function DashboardShell({ children }: { children: React.ReactNode
           </div>
 
           <div className="flex items-center gap-3">
-            {currentRole === "SUPER_ADMIN" && (
-              <select
-                value={activeConvectionId}
-                onChange={(e) => setActiveConvectionId(e.target.value)}
-                className="hidden md:block px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-400 cursor-pointer"
-                aria-label="Pilih toko vendor"
-              >
-                {convections.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.shop_name} ({c.city})
-                  </option>
-                ))}
-              </select>
-            )}
-
             {authUser && (
               <div className="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 shadow-xs">
                 <div className="h-7 w-7 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center text-xs font-black">
