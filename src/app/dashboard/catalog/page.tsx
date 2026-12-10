@@ -185,14 +185,16 @@ export default function VendorCatalogPage() {
         description="Kelola etalase produk konveksi Anda. Produk aktif langsung tampil di marketplace publik Vexio."
         variant="blue"
         actionButton={
-          <button
-            type="button"
-            onClick={openCreateModal}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#BDE0FF] px-5 py-3 text-xs font-extrabold uppercase tracking-wider text-[#1A1A1A] hover:bg-white active:scale-95 transition-all cursor-pointer shadow-lg"
-          >
-            <Plus className="w-4 h-4" />
-            Tambah Produk
-          </button>
+          currentRole !== "SUPER_ADMIN" ? (
+            <button
+              type="button"
+              onClick={openCreateModal}
+              className="inline-flex items-center gap-2 rounded-xl bg-[#BDE0FF] px-5 py-3 text-xs font-extrabold uppercase tracking-wider text-[#1A1A1A] hover:bg-white active:scale-95 transition-all cursor-pointer shadow-lg"
+            >
+              <Plus className="w-4 h-4" />
+              Tambah Produk
+            </button>
+          ) : undefined
         }
       />
 
