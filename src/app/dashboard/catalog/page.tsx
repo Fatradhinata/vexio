@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
-import { Plus, Trash2, Eye, EyeOff, X, Package, CheckCircle2, Layers, Pencil, Upload, Loader2, Image as ImageIcon } from "lucide-react";
+import { Plus, Trash2, Eye, EyeOff, X, Package, CheckCircle2, Layers, Pencil, Upload, Loader2, Image as ImageIcon, Search, Store, MapPin, Phone } from "lucide-react";
 import { useVexio } from "@/lib/vexio-store";
 import { formatRupiah } from "@/lib/format";
 import { PageHeaderBanner } from "@/components/ui/PageHeaderBanner";
@@ -42,12 +42,33 @@ export default function VendorCatalogPage() {
   const [isUploading, setIsUploading] = useState(false);
   const [uploadError, setUploadError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [filterVendorId, setFilterVendorId] = useState("ALL");
+  const [filterCategoryId, setFilterCategoryId] = useState("ALL");
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-  const visibleProducts =
-    currentRole === "VENDOR"
-      ? products.filter((p) => p.convection_id === activeConvectionId)
-      : products;
+  const visibleProducts = products.filter((p) => {
+    if (currentRole === "VENDOR" && p.convection_id !== activeConvectionId) {
+      return false;
+    }
+    if (currentRole === "SUPER_ADMIN" && filterVendorId !== "ALL" && p.convection_id !== filterVendorId) {
+      return false;
+    }
+    if (filterCategoryId !== "ALL" && p.category_id !== filterCategoryId) {
+      return false;
+    }
+    const q = searchQuery.trim().toLowerCase();
+    if (q) {
+      const vendor = convections.find((c) => c.id === p.convection_id);
+      const match =
+        p.name.toLowerCase().includes(q) ||
+        p.description.toLowerCase().includes(q) ||
+        (vendor?.shop_name || "").toLowerCase().includes(q) ||
+        (vendor?.city || "").toLowerCase().includes(q);
+      if (!match) return false;
+    }
+    return true;
+  });
 
   const activeCount = visibleProducts.filter((p) => p.is_active).length;
 
@@ -202,7 +223,46 @@ export default function VendorCatalogPage() {
         />
       </div>
 
-      <SectionHeader icon={Package} title="Daftar Produk Etalase" />
+      <SectionHeader icon={Package} title={currentRole === "SUPER_ADMIN" ? "Semua Katalog Konveksi Se-Indonesia" : "Daftar Produk Etalase"} />
+
+      <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-col md:flex-row gap-3">
+        <div className="relative flex-1">
+          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Cari nama produk, deskripsi, konveksi, atau kota..."
+            className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:bg-white focus:ring-2 focus:ring-sky-400 outline-none"
+          />
+        </div>
+        {currentRole === "SUPER_ADMIN" && (
+          <select
+            value={filterVendorId}
+            onChange={(e) => setFilterVendorId(e.target.value)}
+            className="px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 outline-none"
+          >
+            <option value="ALL">Semua Konveksi ({convections.length})</option>
+            {convections.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.shop_name} ({c.city})
+              </option>
+            ))}
+          </select>
+        )}
+        <select
+          value={filterCategoryId}
+          onChange={(e) => setFilterCategoryId(e.target.value)}
+          className="px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 outline-none"
+        >
+          <option value="ALL">Semua Kategori ({categories.length})</option>
+          {categories.map((cat) => (
+            <option key={cat.id} value={cat.id}>
+              {cat.name}
+            </option>
+          ))}
+        </select>
+      </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
         {visibleProducts.map((prod, idx) => {
@@ -243,7 +303,7 @@ export default function VendorCatalogPage() {
                   <h3 className="font-black text-base text-slate-900 mt-1">
                     {prod.name}
                   </h3>
-                  <p className="text-xs font-medium text-slate-500 mt-2 line-clamp-2">
+                  <p className={`text-xs font-medium text-slate-500 mt-2 ${currentRole === "SUPER_ADMIN" ? "" : "line-clamp-2"}`}>
                     {prod.description}
                   </p>
                   <div className="mt-4 flex items-baseline justify-between">
@@ -254,6 +314,24 @@ export default function VendorCatalogPage() {
                       MOQ {prod.min_order} pcs
                     </span>
                   </div>
+                  {currentRole === "SUPER_ADMIN" && vendor && (
+                    <div className="mt-4 pt-3 border-t border-slate-100 space-y-1 text-[11px] text-slate-600">
+                      <p className="font-bold text-slate-800 flex items-center gap-1.5">
+                        <Store className="w-3.5 h-3.5 text-sky-500 shrink-0" />
+                        <span>{vendor.shop_name}</span>
+                      </p>
+                      <p className="flex items-center gap-1.5">
+                        <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                        <span>{vendor.city}, {vendor.province}</span>
+                      </p>
+                      {vendor.phone && (
+                        <p className="flex items-center gap-1.5">
+                          <Phone className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                          <span>{vendor.phone}</span>
+                        </p>
+                      )}
+                    </div>
+                  )}
                 </div>
               </div>
 
