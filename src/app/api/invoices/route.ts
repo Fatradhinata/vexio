@@ -7,14 +7,22 @@ export async function PATCH(req: Request) {
   }
 
   const body = await req.json();
-  const { id, action } = body as { id: string; action: "upload_proof" | "verify_paid" };
+  const { id, action, payment_proof_url } = body as {
+    id: string;
+    action: "upload_proof" | "verify_paid";
+    payment_proof_url?: string;
+  };
 
   if (action === "upload_proof") {
+    const proofUrl = String(payment_proof_url || "").trim();
+    if (!proofUrl) {
+      return NextResponse.json({ error: "URL bukti pembayaran wajib diisi" }, { status: 400 });
+    }
     const { data, error } = await supabaseAdmin
       .from("invoices")
       .update({
         payment_status: "WAITING_VERIFICATION",
-        payment_proof_url: "/images/workshop-craft.webp",
+        payment_proof_url: proofUrl,
       })
       .eq("id", id)
       .select()
