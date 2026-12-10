@@ -86,7 +86,7 @@ interface VexioContextValue extends VexioState {
   logout: () => Promise<void>;
   setActiveConvectionId: (id: string) => void;
   placeOrder: (input: PlaceOrderInput) => Promise<{ order: Order; invoice: Invoice } | null>;
-  uploadPaymentProof: (invoiceId: string) => Promise<void>;
+  uploadPaymentProof: (invoiceId: string, proofUrl: string) => Promise<void>;
   verifyInvoicePaid: (invoiceId: string) => Promise<void>;
   updateOrderStatus: (orderId: string, status: OrderStatus) => Promise<void>;
   addProduct: (input: NewProductInput) => Promise<void>;
@@ -205,12 +205,12 @@ export function VexioProvider({ children }: { children: React.ReactNode }) {
     return null;
   };
 
-  const uploadPaymentProof = async (invoiceId: string) => {
+  const uploadPaymentProof = async (invoiceId: string, proofUrl: string) => {
     if (state.dbConnected) {
       await fetch("/api/invoices", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: invoiceId, action: "upload_proof" }),
+        body: JSON.stringify({ id: invoiceId, action: "upload_proof", payment_proof_url: proofUrl }),
       });
     }
     setState((prev) => ({
@@ -220,7 +220,7 @@ export function VexioProvider({ children }: { children: React.ReactNode }) {
           ? {
               ...inv,
               payment_status: "WAITING_VERIFICATION",
-              payment_proof_url: "/images/workshop-craft.webp",
+              payment_proof_url: proofUrl,
             }
           : inv
       ),
