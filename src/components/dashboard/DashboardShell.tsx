@@ -152,10 +152,11 @@ export default function DashboardShell({ children }: { children: React.ReactNode
           }`}
         >
           <Link href="/" className="flex items-center gap-3 min-w-0">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-sky-500 text-white font-black text-sm shadow-sm shadow-sky-500/30">
-              V
-            </div>
-            {!isCollapsed && (
+            {isCollapsed ? (
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-sky-500 text-white font-black text-sm shadow-sm shadow-sky-500/30">
+                V
+              </div>
+            ) : (
               <span className="text-[15px] font-black tracking-tight text-slate-800 truncate" title={brandText}>
                 {brandText}
               </span>
@@ -192,13 +193,16 @@ export default function DashboardShell({ children }: { children: React.ReactNode
                     {isActive && (
                       <span className="absolute left-0 top-1/2 -translate-y-1/2 h-5 w-1 rounded-r-full bg-sky-500" />
                     )}
-                    <Icon
-                      size={18}
-                      className={`shrink-0 transition-colors ${
-                        isActive ? "text-sky-600" : "text-slate-400 group-hover:text-sky-600"
-                      }`}
-                    />
-                    {!isCollapsed && <span className="truncate">{item.label}</span>}
+                    {isCollapsed ? (
+                      <Icon
+                        size={18}
+                        className={`shrink-0 transition-colors ${
+                          isActive ? "text-sky-600" : "text-slate-400 group-hover:text-sky-600"
+                        }`}
+                      />
+                    ) : (
+                      <span className="truncate">{item.label}</span>
+                    )}
                   </Link>
                 </div>
               );
@@ -211,16 +215,14 @@ export default function DashboardShell({ children }: { children: React.ReactNode
             href="/"
             className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-bold text-slate-700 hover:border-sky-300 hover:text-sky-600 hover:bg-sky-50/40 active:scale-95 transition-all shadow-xs"
           >
-            <ExternalLink size={14} className="shrink-0" />
-            {!isCollapsed && <span>Ke Katalog Publik</span>}
+            {isCollapsed ? <ExternalLink size={14} className="shrink-0" /> : <span>Ke Katalog Publik</span>}
           </Link>
           <button
             type="button"
             onClick={handleLogout}
             className="flex w-full items-center justify-center gap-2 rounded-xl border border-rose-200 bg-rose-50/50 px-3 py-2 text-xs font-bold text-rose-600 hover:bg-rose-100 active:scale-95 transition-all cursor-pointer"
           >
-            <LogOut size={14} className="shrink-0" />
-            {!isCollapsed && <span>Keluar</span>}
+            {isCollapsed ? <LogOut size={14} className="shrink-0" /> : <span>Keluar</span>}
           </button>
         </div>
       </aside>
@@ -246,20 +248,18 @@ export default function DashboardShell({ children }: { children: React.ReactNode
 
               <nav className="mt-4 space-y-1">
                 {visibleNav.map((item) => {
-                  const Icon = item.icon;
                   const isActive = pathname === item.href;
                   return (
                     <Link
                       key={item.href}
                       href={item.href}
                       onClick={() => setIsMobileOpen(false)}
-                      className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-all ${
+                      className={`flex items-center px-3 py-2.5 rounded-xl text-sm transition-all ${
                         isActive
                           ? "font-semibold bg-sky-50/70 text-sky-600"
                           : "font-medium text-slate-600 hover:bg-sky-50/40 hover:text-sky-600"
                       }`}
                     >
-                      <Icon size={18} />
                       <span>{item.label}</span>
                     </Link>
                   );
@@ -271,17 +271,15 @@ export default function DashboardShell({ children }: { children: React.ReactNode
               <Link
                 href="/"
                 onClick={() => setIsMobileOpen(false)}
-                className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl bg-sky-600 text-white text-xs font-bold"
+                className="flex items-center justify-center w-full py-2.5 rounded-xl bg-sky-600 text-white text-xs font-bold"
               >
-                <Store size={15} />
                 Ke Katalog Publik
               </Link>
               <button
                 type="button"
                 onClick={handleLogout}
-                className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl border border-rose-200 bg-rose-50 text-rose-600 text-xs font-bold cursor-pointer"
+                className="flex items-center justify-center w-full py-2.5 rounded-xl border border-rose-200 bg-rose-50 text-rose-600 text-xs font-bold cursor-pointer"
               >
-                <LogOut size={15} />
                 Keluar
               </button>
             </div>
