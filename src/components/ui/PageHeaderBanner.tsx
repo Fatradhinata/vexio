@@ -6,7 +6,7 @@ import { LucideIcon } from "lucide-react";
 export type BannerVariant = "terra" | "emerald" | "blue" | "amber";
 
 interface PageHeaderBannerProps {
-  icon: LucideIcon;
+  icon?: LucideIcon;
   title: string;
   badgeText?: string;
   description: string;
@@ -61,7 +61,6 @@ const variantStyles: Record<
 };
 
 export function PageHeaderBanner({
-  icon: Icon,
   title,
   badgeText,
   description,
@@ -83,27 +82,22 @@ export function PageHeaderBanner({
       />
 
       <div className="relative z-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-start gap-4">
-          <div className={`hidden sm:flex p-3 rounded-xl backdrop-blur-sm border shrink-0 ${styles.iconBox}`}>
-            <Icon className={`h-6 w-6 ${styles.iconColor}`} />
-          </div>
-          <div>
-            <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="text-2xl font-black tracking-tight text-white">
-                {title}
-              </h1>
-              {badgeText && (
-                <span
-                  className={`text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md border ${styles.badge}`}
-                >
-                  {badgeText}
-                </span>
+        <div>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="text-2xl font-black tracking-tight text-white">
+              {title}
+            </h1>
+            {badgeText && (
+              <span
+                className={`text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md border ${styles.badge}`}
+              >
+                {badgeText}
+              </span>
               )}
             </div>
             <p className="text-sm text-slate-400 mt-1 max-w-xl leading-relaxed">
               {description}
             </p>
-          </div>
         </div>
 
         {actionButton && <div className="shrink-0">{actionButton}</div>}
