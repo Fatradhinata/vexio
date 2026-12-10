@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Home, LogIn } from "lucide-react";
+import { Home, LogIn, Eye, EyeOff } from "lucide-react";
 import { useVexio } from "@/lib/vexio-store";
 import SilkBackground from "@/components/SilkBackground";
 import FinancialAbstractBackdrop from "@/components/FinancialAbstractBackdrop";
@@ -12,8 +12,10 @@ export default function LoginPage() {
   const router = useRouter();
   const { refreshAuth } = useVexio();
 
+  const [loginMode, setLoginMode] = useState<"CUSTOMER" | "VENDOR">("CUSTOMER");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -94,6 +96,31 @@ export default function LoginPage() {
           </div>
         )}
 
+        <div className="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-slate-100 border border-slate-200/80">
+          <button
+            type="button"
+            onClick={() => setLoginMode("CUSTOMER")}
+            className={`py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wider transition-all cursor-pointer ${
+              loginMode === "CUSTOMER"
+                ? "bg-terra-black text-white shadow-sm"
+                : "text-slate-500 hover:text-slate-900"
+            }`}
+          >
+            Customer
+          </button>
+          <button
+            type="button"
+            onClick={() => setLoginMode("VENDOR")}
+            className={`py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wider transition-all cursor-pointer ${
+              loginMode === "VENDOR"
+                ? "bg-terra-blue text-terra-black shadow-sm"
+                : "text-slate-500 hover:text-slate-900"
+            }`}
+          >
+            Vendor Konveksi
+          </button>
+        </div>
+
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
@@ -113,14 +140,24 @@ export default function LoginPage() {
             <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
               Password
             </label>
-            <input
-              type="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Masukkan password"
-              className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-sm font-semibold focus:ring-2 focus:ring-sky-400 focus:border-sky-400 outline-none"
-            />
+            <div className="relative">
+              <input
+                type={showPassword ? "text" : "password"}
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Masukkan password"
+                className="w-full pl-4 pr-11 py-3 bg-white border border-slate-200 rounded-xl text-sm font-semibold focus:ring-2 focus:ring-sky-400 focus:border-sky-400 outline-none"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? "Sembunyikan password" : "Lihat password"}
+                className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-slate-700 cursor-pointer"
+              >
+                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+              </button>
+            </div>
           </div>
 
           <button
